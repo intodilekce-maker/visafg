@@ -374,6 +374,7 @@ function bootApp(attempt) {
     }
     LISTS = res.lists;
     HEADERS = res.headers;
+    if (typeof window.__name !== 'function') window.__name = function (f) { return f; };   // احتياط إن أضافته أداة البناء
     (0, eval)(res.shared);            // normalizePhone و validateBooking و bookingRows_ كما في الخادم حرفياً
     box.hidden = true;
     startApp();
