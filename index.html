@@ -357,14 +357,19 @@ function apiPost(name, args) {
 }
 
 /** صفحة GitHub: تجلب القوائم والإعدادات ودوال التحقق من الخادم أولاً، ثم تبدأ. */
-function bootApp() {
+function bootApp(attempt) {
+  attempt = attempt || 0;
   var box = document.getElementById('boot');
   box.hidden = false;
   box.innerHTML = '<div class="spin"></div><p>جارٍ التحميل…</p>';
   apiPost('apiBoot', []).then(function (res) {
+    if ((!res || !res.lists) && attempt < 3) {          // انقطاع لحظي: إعادة تلقائية قبل إظهار الخطأ
+      setTimeout(function () { bootApp(attempt + 1); }, 1500 * (attempt + 1));
+      return;
+    }
     if (!res || !res.ok || !res.lists) {
       box.innerHTML = '<p>' + ((res && res.error) || 'تعذّر التحميل') + '</p><p><button class="main" id="bootRetry">إعادة المحاولة</button></p>';
-      document.getElementById('bootRetry').onclick = bootApp;
+      document.getElementById('bootRetry').onclick = function () { bootApp(0); };
       return;
     }
     LISTS = res.lists;
