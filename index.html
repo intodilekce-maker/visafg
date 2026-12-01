@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d18">
+<title>طلبات VisaFG</title>
+<style>
+  /* هوية VisaFG Monitor: كحلي داكن مع فيروزي (نفس ألوان THEMES["dark"] في البرنامج المكتبي) */
+  :root { color-scheme:dark;
+          --bg:#0a1220; --panel:#070d18; --card:#0f1a2c; --card2:#15233a; --line:#1e2d47; --ink:#e8eef7; --soft:#8a97ad;
+          --main:#2dd4bf; --main-ink:#04201c; --link:#5eead4; --blue:#3b82f6; --select:#1b3358;
+          --ok:#22c55e; --ok-bg:#0d2a1b; --bad:#f87171; --bad-bg:#3b171b; --warn:#fbbf24; --warn-bg:#33270b; --off:#4a586f; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--bg); }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.55 "Segoe UI", system-ui, "Noto Sans Arabic", Roboto, Tahoma, sans-serif; }
+  .top { position:sticky; top:0; z-index:5; background:rgba(7,13,24,.92); backdrop-filter:blur(8px);
+         border-bottom:1px solid var(--line); }
+  .top .in { max-width:560px; margin:0 auto; padding:10px 14px; display:flex; align-items:center; gap:10px; }
+  .logo { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--main),#0f766e);
+          color:var(--main-ink); display:grid; place-items:center; font-weight:800; font-size:17px; flex:none; }
+  .brand { line-height:1.15; flex:1; min-width:0; }
+  .brand b { display:block; font-size:16px; letter-spacing:.2px; }
+  .brand span { font-size:12px; color:var(--soft); }
+  .wrap { max-width:560px; margin:0 auto; padding:6px 14px 118px; }
+  h1 { font-size:20px; margin:14px 0 6px; font-weight:700; }
+  h2 { font-size:16px; margin:0; font-weight:700; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin:12px 0; }
+  .head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  label { display:block; font-size:13px; color:var(--soft); margin:12px 0 5px; }
+  input, select, textarea { width:100%; min-height:48px; padding:11px 12px; font:inherit; color:var(--ink);
+          background:var(--card2); border:1px solid var(--line); border-radius:10px; transition:border-color .15s; }
+  input::placeholder, textarea::placeholder { color:var(--off); }
+  textarea { min-height:80px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--main); box-shadow:0 0 0 3px rgba(45,212,191,.18); }
+  select option { background:var(--card2); color:var(--ink); }
+  .ltr { direction:ltr; text-align:left; }
+  .up { text-transform:uppercase; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+  .full { grid-column:1 / -1; }
+  .check { display:flex; align-items:center; gap:10px; margin-top:14px; color:var(--ink); font-size:15px; }
+  .check input { width:22px; min-height:22px; height:22px; flex:none; accent-color:var(--main); }
+  button { font:inherit; min-height:48px; border-radius:12px; border:1px solid var(--line); background:var(--card2);
+          color:var(--ink); padding:8px 14px; cursor:pointer; font-weight:600; transition:transform .08s, filter .15s; }
+  button:active { transform:scale(.98); }
+  button.main { width:100%; background:var(--main); color:var(--main-ink); border-color:var(--main); font-weight:700; }
+  button.alt { width:100%; background:transparent; border-color:var(--main); color:var(--link); }
+  button.small { min-height:36px; padding:4px 12px; font-size:14px; border-radius:10px; }
+  button.ghost { background:transparent; }
+  button.del { color:var(--bad); border-color:#5a2a2e; background:transparent; }
+  button:disabled { opacity:.5; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .err { color:var(--bad); font-size:13px; margin-top:4px; }
+  .err:empty { display:none; }
+  .bad { border-color:var(--bad) !important; background:var(--bad-bg) !important; }
+  .box { border-radius:12px; padding:11px 13px; margin:12px 0; font-size:14px; }
+  .box.bad { color:var(--bad); background:var(--bad-bg); border:1px solid #5a2a2e; }
+  .box.ok { color:var(--ok); background:var(--ok-bg); border:1px solid #1d4a31; }
+  .box.warn { color:var(--warn); background:var(--warn-bg); border:1px solid #5a4613; }
+  .pill { display:inline-block; border-radius:999px; padding:2px 11px; font-size:13px; font-weight:600; white-space:nowrap; }
+  .pill.ok { color:var(--ok); background:var(--ok-bg); } .pill.bad { color:var(--bad); background:var(--bad-bg); }
+  .pill.warn { color:var(--warn); background:var(--warn-bg); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; }
+  .stats .booked { border-color:#1d4a31; background:var(--ok-bg); }
+  .stats .booked b { color:var(--ok); }
+  .stats div { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px 4px; }
+  .stats b { display:block; font-size:26px; color:var(--main); font-variant-numeric:tabular-nums; line-height:1.2; }
+  .stats span { font-size:12px; color:var(--soft); }
+  .muted { color:var(--soft); font-size:13px; }
+  .note { font-size:13px; margin-top:8px; }
+  .note:empty { display:none; }
+  .pages { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .pages:empty { display:none; }
+  .pages img { width:72px; height:96px; object-fit:cover; border:1px solid var(--line); border-radius:8px; }
+  .review dl { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:10px 0 0; font-size:15px; }
+  .review dt { color:var(--soft); font-size:13px; padding-top:2px; }
+  .review dd { margin:0; direction:ltr; text-align:right; unicode-bidi:plaintext; word-break:break-word; }
+  .bar { position:fixed; inset-inline:0; bottom:0; background:rgba(7,13,24,.95); backdrop-filter:blur(8px);
+         border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .bar .in { max-width:532px; margin:0 auto; }
+  .bar .count { font-size:13px; color:var(--soft); text-align:center; margin-bottom:8px; }
+  .login-card { margin-top:28px; }
+  .guide { padding-top:6px; }
+  .g-top { display:flex; justify-content:space-between; align-items:center; margin:6px 0; }
+  .slides { position:relative; overflow:hidden; touch-action:pan-y; }
+  .slide { text-align:center; padding:28px 20px 24px; min-height:330px; animation:gIn .28s ease; }
+  .slide p { margin:10px 0 0; font-size:16px; line-height:1.7; }
+  .slide h2 { font-size:19px; margin-top:4px; }
+  .slide b { color:var(--link); }
+  .g-icon { width:64px; height:64px; margin:0 auto 14px; border-radius:18px; display:grid; place-items:center;
+            font-size:28px; font-weight:800; color:var(--main-ink); background:linear-gradient(135deg,var(--main),#0f766e); }
+  @keyframes gIn { from { opacity:0; transform:translateX(-14px); } to { opacity:1; transform:none; } }
+  .dots { display:flex; justify-content:center; gap:7px; margin:14px 0 4px; }
+  .dots i { width:8px; height:8px; border-radius:99px; background:var(--line); transition:all .2s; }
+  .dots i.on { width:22px; background:var(--main); }
+  .bk-row { display:flex; gap:8px; margin-top:8px; align-items:flex-start; }
+  .bk-row > div { flex:1; }
+  .bk-row button { min-height:48px; width:48px; padding:0; flex:none; }
+  .add-bk { margin-top:10px; width:100%; border-style:dashed; color:var(--link); }
+  #checkNums { margin-top:10px; }
+  .date-wrap { display:flex; gap:8px; }
+  .date-wrap input[type=text], .date-wrap input:not([type]) { flex:1; min-width:0; }
+  .cal { position:relative; width:48px; min-height:48px; flex:none; border:1px solid var(--line); border-radius:10px;
+         background:var(--card2); display:grid; place-items:center; color:var(--link); }
+  .cal svg { width:22px; height:22px; pointer-events:none; }
+  .cal input { position:absolute; inset:0; width:100%; height:100%; opacity:0; border:0; padding:0; min-height:0; cursor:pointer; }
+  .nums { margin-top:10px; }
+  .nums .n { display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .nums .n:last-child { border-bottom:0; }
+  .nums .n b { direction:ltr; unicode-bidi:plaintext; font-weight:600; }
+  .nums .yes { color:var(--ok); } .nums .no { color:var(--bad); }
+  .modal { position:fixed; inset:0; z-index:20; background:rgba(0,0,0,.62); display:grid; place-items:center; padding:16px; }
+  .modal .card { width:100%; max-width:420px; text-align:center; padding:24px 18px 18px; animation:gIn .2s ease; }
+  .modal p { margin:10px 0 16px; line-height:1.7; }
+  .modal .ghost { width:100%; margin-top:8px; }
+  .warn-icon { background:linear-gradient(135deg,var(--warn),#b45309); color:#1f1400; }
+  .err-nav { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; padding:6px 10px;
+             border-radius:10px; background:var(--bad-bg); border:1px solid #5a2a2e; color:var(--bad); font-size:14px; }
+  .err-nav button { color:var(--bad); border-color:#5a2a2e; background:transparent; }
+  .logout-big { width:100%; margin-top:18px; color:var(--bad); border-color:#5a2a2e; background:transparent; }
+  .version { text-align:center; color:var(--soft); font-size:13px; margin:18px 0 6px; }
+  .version b { font-weight:600; direction:ltr; unicode-bidi:plaintext; }
+  button.link { background:none; border:0; min-height:0; padding:4px 6px; color:var(--link); font-size:13px; text-decoration:underline; }
+  .update { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .pwrap { height:10px; border-radius:99px; background:var(--card2); border:1px solid var(--line); overflow:hidden; margin:18px 0 8px; }
+  .pbar { height:100%; width:0; background:linear-gradient(90deg,#0f766e,var(--main)); border-radius:99px; transition:width .25s ease; }
+  .ptext { display:flex; justify-content:space-between; gap:10px; font-size:14px; color:var(--soft); }
+  .ptext b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .pcancel { width:100%; margin-top:16px; }
+  #progress p { margin:10px 0 0; font-size:13px; }
+  .boot { text-align:center; padding:70px 10px; color:var(--soft); }
+  .boot .main { max-width:260px; }
+  .spin { width:34px; height:34px; margin:0 auto 14px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--main); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="logo">V</div>
+  <div class="brand"><b>VisaFG</b><span id="who">طلبات الحجز</span></div>
+  <button class="small ghost" id="help" hidden>الشرح</button>
+  <button class="small ghost" id="mine" hidden>طلباتي</button>
+  <button class="small ghost" id="logout" hidden>خروج</button>
+</div></header>
+<div class="wrap">
+  <div id="boot" class="boot" hidden></div>
+
+  <!-- تسجيل الدخول -->
+  <section id="login" hidden>
+    <div class="card login-card">
+      <h2>تسجيل الدخول</h2>
+      <label for="lu">اسم المستخدم</label>
+      <input id="lu" dir="auto" autocomplete="username" autocapitalize="none">
+      <label for="lp">كلمة السر</label>
+      <input id="lp" class="ltr" type="password" autocomplete="current-password">
+      <div class="err" id="lerr"></div>
+      <p><button class="main" id="lbtn">دخول</button></p>
+    </div>
+    <div class="version"><span>الإصدار <b class="ver"></b></span> · <button class="link" id="updateBtn2">تحديث</button></div>
+  </section>
+
+  <!-- الاستمارة -->
+  <section id="app" hidden>
+    <div class="card">
+      <div class="head"><h2>عدّاداتك</h2><span id="hello" hidden></span></div>
+      <div class="stats">
+        <div><b id="sReq">0</b><span>الطلبات</span></div>
+        <div><b id="sPeople">0</b><span>الأشخاص</span></div>
+        <div><b id="sFiles">0</b><span>الملفات</span></div>
+        <div class="booked"><b id="sBooked">0</b><span>تم الحجز</span></div>
+      </div>
+    </div>
+
+    <div class="box warn update" id="updateBox" hidden>
+      <span>يتوفر إصدار جديد من التطبيق.</span>
+      <button class="small" id="updateNow">تحديث الآن</button>
+    </div>
+    <div class="box bad" id="paused" hidden></div>
+    <div class="box warn" id="notice" hidden></div>
+    <div class="box ok" id="done" hidden></div>
+    <div class="box bad" id="topErr" hidden></div>
+
+    <div class="card" id="multiCard">
+      <h2>قراءة الجوازات</h2>
+      <p class="muted note">اختر صور الجوازات معاً (حتى <span data-max></span>): الأول لصاحب الطلب، والباقي مرافقون. تُملأ الخانات الفارغة فقط.</p>
+      <button class="alt" id="multiPick">تحميل صور الجوازات معاً</button>
+      <input id="multiIn" type="file" accept="image/*,application/pdf" multiple hidden>
+      <div class="muted note" id="multiNote" style="white-space:pre-line"></div>
+    </div>
+    <div id="people"></div>
+    <div class="err" data-for="people"></div>
+    <button id="add" class="alt">+ إضافة شخص (زوجة، ابن…)</button>
+
+    <div class="card">
+      <h2>بيانات الحجز</h2>
+      <div class="two">
+        <div><label for="office">المدينة</label><select id="office"></select><div class="err" data-for="office"></div></div>
+        <div><label for="visa_type">نوع الفيزا</label><select id="visa_type" class="ltr"></select><div class="err" data-for="visa_type"></div></div>
+      </div>
+      <label for="phone">رقم الهاتف (صاحب الطلب)</label>
+      <input id="phone" class="ltr" inputmode="tel" placeholder="0944123456">
+      <div class="err" data-for="phone"></div>
+      <label>أرقام احتياطية (اختياري)</label>
+      <div id="backupsList"></div>
+      <button class="small add-bk" id="addBackup">＋ رقم احتياطي</button>
+      <div class="muted note">يُوصى بإضافة أكثر من رقم لزيادة فرصة الحجز. تُجرَّب بالترتيب إن لم يُتح الرقم الأساسي.</div>
+      <button class="small" id="checkNums">التحقق من الأرقام</button>
+      <div id="numsForm"></div>
+    </div>
+
+    <div class="card">
+      <h2>ملف الدعوة</h2>
+      <div class="row2">
+        <button class="alt" id="camInvite">تصوير الدعوة</button>
+        <button id="pickInvite">اختيار ملف</button>
+      </div>
+      <input id="camInviteIn" type="file" accept="image/*" capture="environment" hidden>
+      <input id="pickInviteIn" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" multiple hidden>
+      <div class="pages" id="pages"></div>
+      <div class="muted note" id="fileInfo">لم يُرفق ملف بعد. يمكن تصوير عدة صفحات فتُجمع في ملف PDF واحد.</div>
+      <button class="small del" id="clearInvite" hidden>إزالة الملف</button>
+      <div class="err" data-for="file"></div>
+    </div>
+
+    <button class="logout-big" id="logout2">تسجيل الخروج</button>
+    <div class="version"><span>الإصدار <b class="ver"></b></span> · <button class="link" id="updateBtn">تحديث</button></div>
+  </section>
+
+  <!-- المراجعة قبل الإرسال -->
+  <section id="review" class="review" hidden>
+    <h1>راجع الطلب قبل الإرسال</h1>
+    <div class="box bad" id="reviewMsg" hidden></div>
+    <div class="box warn">لم يُرسَل الطلب بعد. هذه بياناته كما ستصل حرفياً: تأكد من كل حرف ورقم، ثم اضغط «تأكيد الإرسال».</div>
+    <div id="reviewBody"></div>
+  </section>
+
+  <!-- الشرح: خطوات قصيرة، واحدة في كل شاشة (التالي/السابق أو السحب بالإصبع). يظهر أول مرة، ومن زر «الشرح» متى شئت -->
+  <section id="guide" class="guide" hidden>
+    <div class="g-top">
+      <span class="muted" id="gCount"></span>
+      <button class="small ghost" id="gSkip">تخطّي</button>
+    </div>
+    <div class="slides" id="slides">
+      <div class="slide card">
+        <div class="g-icon">V</div>
+        <h2>أهلاً بك في طلبات VisaFG</h2>
+        <p>ترفع من هنا طلبات حجز الفيزا إلى الإدارة في دقيقة.</p>
+        <p class="muted">التطبيق لا يحجز ولا يراقب المواعيد: الإدارة تستلم طلبك وتتولى الحجز.</p>
+      </div>
+      <div class="slide card">
+        <div class="g-icon">1</div>
+        <h2>صاحب الطلب</h2>
+        <p data-mrz>اضغط <b>«تصوير الجواز»</b> أو <b>«تحميل صورة الجواز»</b>: يُملأ الرقم والاسم والكنية والجنس والتواريخ وحدها.</p>
+        <p>أكمل الباقي <b>بالإنجليزية</b> كما في الجواز. والتاريخ مثل 30/11/1990.</p>
+      </div>
+      <div class="slide card">
+        <div class="g-icon">2</div>
+        <h2>المرافقون</h2>
+        <p>اضغط <b>«إضافة شخص»</b> لكل مرافق، حتى <span data-max></span> أشخاص، واختر صلة قرابته: زوجة، زوج، ابن، ابنة، أب، أم.</p>
+      </div>
+      <div class="slide card">
+        <div class="g-icon">3</div>
+        <h2>بيانات الحجز</h2>
+        <p>اختر <b>المدينة</b> و<b>نوع الفيزا</b>، واكتب رقم الهاتف (مثل 0944123456).</p>
+        <p>أضف <b>أرقاماً احتياطية</b>: أكثر من رقم يزيد فرصة الحجز.</p>
+      </div>
+      <div class="slide card">
+        <div class="g-icon">4</div>
+        <h2>ملف الدعوة</h2>
+        <p>اضغط <b>«تصوير الدعوة»</b> لكل صفحة، فتُجمع في ملف واحد. أو <b>«اختيار ملف»</b> إن كانت محفوظة.</p>
+      </div>
+      <div class="slide card">
+        <div class="g-icon">5</div>
+        <h2>راجِع ثم أرسِل</h2>
+        <p>اضغط <b>«إرسال الطلب»</b>: تظهر المراجعة أولاً (والخطأ بالأحمر لتصحّحه). تأكد من البيانات واضغط <b>«تأكيد الإرسال»</b>.</p>
+        <p class="muted">يظهر شريط التقدّم مع زر «إلغاء» إن أردت التراجع قبل أن يُحفظ الطلب.</p>
+        <p class="muted">ما تكتبه يُحفظ في الهاتف حتى ترسله، فلا يضيع إن أغلقت التطبيق.</p>
+      </div>
+      <div class="slide card">
+        <div class="g-icon">6</div>
+        <h2>طلباتي</h2>
+        <p>من زر <b>«طلباتي»</b> ترى كل طلب أرسلته وحالته: <b>جديد</b>، <b>مُصدَّر</b>، <b>تم الحجز</b>، أو <b>ملغى</b>.</p>
+        <p>وعدّاد <b>«تم الحجز»</b> أعلى الصفحة يبيّن طلباتك التي حُجز موعدها.</p>
+        <p class="muted">بعد الإرسال لا تعديل ولا حذف من الهاتف. لأي تصحيح تواصل مع الإدارة.</p>
+      </div>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="row2">
+      <button id="gPrev">السابق</button>
+      <button class="main" id="gNext">التالي</button>
+    </div>
+  </section>
+
+  <!-- طلباتي: للعرض فقط -->
+  <section id="list" class="review" hidden>
+    <div class="head">
+      <h1>طلباتي</h1>
+      <button class="small" id="listBack">رجوع</button>
+    </div>
+    <div class="muted">للعرض فقط. التعديل والإلغاء من الكمبيوتر.</div>
+    <div id="listBody"></div>
+  </section>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <div class="err-nav" id="errNav" hidden><span id="errNavText"></span><button class="small" id="errNavBtn">الخطأ التالي</button></div>
+    <div class="count" id="count"></div>
+    <button class="main" id="next">إرسال الطلب</button>
+    <div class="row2" id="reviewBtns" hidden>
+      <button id="back">تعديل</button>
+      <button class="main" id="send">تأكيد الإرسال</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="progress" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <h2 id="pTitle">جارٍ إرسال الطلب</h2>
+    <div class="pwrap"><div class="pbar" id="pBar"></div></div>
+    <div class="ptext"><span id="pText"></span><b id="pPct">0%</b></div>
+    <button class="del pcancel" id="pCancel">إلغاء</button>
+    <p class="muted">يمكنك الإلغاء قبل أن يُحفظ الطلب، فلا يُرفع منه شيء.</p>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="g-icon warn-icon">!</div>
+    <h2 id="modalTitle">لا توجد أرقام احتياطية</h2>
+    <p>يُوصى بإضافة رقم احتياطي واحد على الأقل لضمان حجز أفضل: إن لم يُتح الرقم الأساسي يُجرَّب الاحتياطي.</p>
+    <button class="main" id="modalAdd">إضافة رقم احتياطي</button>
+    <button class="ghost" id="modalSend">إرسال بدون أرقام احتياطية</button>
+  </div>
+</div>
+
+<input id="mrzIn" type="file" accept="image/*" capture="environment" hidden>
+<input id="mrzPick" type="file" accept="image/*,application/pdf" hidden>
+
+<script>
+var API_URL = "https://script.google.com/macros/s/AKfycbzDhe6I1GQgQt3yiXs0g31F5Sw3ly0HLMljyd5WMgBoLR8kNA76iGP2sRO9iR5fHpw7ew/exec";
+var LISTS = null, HEADERS = null;   // تأتي من الخادم عند الفتح (apiBoot)
+var APP_VERSION = '1.0.0';
+var APP_URL = '';
+</script>
+<script>
+/* الاتصال بالخادم من صفحة GitHub Pages: طلب نصي بسيط (بلا preflight) إلى رابط /exec، والرد JSON. */
+function apiPost(name, args) {
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: name, args: args || [] })
+  }).then(function (r) { return r.json(); })
+    .catch(function () { return { ok: false, error: 'تعذّر الاتصال بالخادم. تحقّق من الإنترنت ثم حاول من جديد.' }; });
+}
+
+/** صفحة GitHub: تجلب القوائم والإعدادات ودوال التحقق من الخادم أولاً، ثم تبدأ. */
+function bootApp() {
+  var box = document.getElementById('boot');
+  box.hidden = false;
+  box.innerHTML = '<div class="spin"></div><p>جارٍ التحميل…</p>';
+  apiPost('apiBoot', []).then(function (res) {
+    if (!res || !res.ok || !res.lists) {
+      box.innerHTML = '<p>' + ((res && res.error) || 'تعذّر التحميل') + '</p><p><button class="main" id="bootRetry">إعادة المحاولة</button></p>';
+      document.getElementById('bootRetry').onclick = bootApp;
+      return;
+    }
+    LISTS = res.lists;
+    HEADERS = res.headers;
+    (0, eval)(res.shared);            // normalizePhone و validateBooking و bookingRows_ كما في الخادم حرفياً
+    box.hidden = true;
+    startApp();
+  });
+}
+
+function startApp() {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var TOKEN_KEY = 'vfg_token', DRAFT_KEY = 'vfg_draft', GUIDE_KEY = 'vfg_guide_seen';
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  var token = store.get(TOKEN_KEY) || '';
+  var peopleCount = 0;
+  var invite = { pdf: null, pages: [] };     // ملف PDF مختار، أو صور صفحات تُجمع في PDF واحد عند الإرسال
+  var ready = null;                          // الطلب بعد المراجعة: {data, b64}
+  var PERSON = [   // [الحقل، العنوان، النوع]
+    ['passport', 'رقم الجواز', 'code'], ['relation', 'صلة القرابة', LISTS.relations],
+    ['first', 'الاسم (بالإنجليزية)', 'en'], ['last', 'الكنية (بالإنجليزية)', 'en'],
+    ['gender', 'الجنس', LISTS.genders], ['marital', 'الحالة الاجتماعية', LISTS.marital],
+    ['birth_date', 'تاريخ الميلاد', 'date'], ['birth_place', 'مكان الميلاد', 'city'],
+    ['father', 'اسم الأب (بالإنجليزية)', 'en'], ['mother', 'اسم الأم (بالإنجليزية)', 'en'],
+    ['issue_place', 'مكان إصدار الجواز', 'city'], ['issue_date', 'تاريخ إصدار الجواز', 'date'],
+    ['expiry_date', 'تاريخ انتهاء الجواز', 'date'], ['notes', 'ملاحظات (اختياري)', 'text']
+  ];
+
+  function call(name) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    if (window.API_URL) return apiPost(name, args);     // الصفحة على GitHub Pages
+    return new Promise(function (resolve) {
+      var run = google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(function (e) { resolve({ ok: false, error: 'تعذّر الاتصال: ' + (e && e.message ? e.message : e) }); });
+      run[name].apply(run, args);
+    });
+  }
+
+  function options(sel, list, placeholder) {
+    sel.innerHTML = '';
+    if (placeholder) sel.add(new Option(placeholder, ''));
+    list.forEach(function (v) { sel.add(new Option(v, v)); });
+  }
+
+  /* ---------- الصور ---------- */
+  function loadImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('تعذّرت قراءة الصورة')); };
+      img.src = url;
+    });
+  }
+
+  function shrink(img, max, quality) {      // → {jpg: Uint8Array, w, h, url}
+    var k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    var w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h);
+    cx.drawImage(img, 0, 0, w, h);
+    var url = cv.toDataURL('image/jpeg', quality);
+    var bin = atob(url.split(',')[1]), jpg = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+    return { jpg: jpg, w: w, h: h, url: url };
+  }
+
+  function toBase64(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+
+  /* ---------- ملف الدعوة بشروط VisaFG Monitor والموقع: PDF واحد، 1,900,000 بايت على الأكثر ----------
+     (visa_extension.UPLOAD_LIMIT؛ الموقع يرفض الأكبر من 2 ميغابايت). الصور تصير PDF، والكبير يُصغَّر بسلّم البرنامج نفسه. */
+  var INVITE_LIMIT = 1900000, MAX_PAGES = 12;
+  var LADDER = [[2200, 0.75], [1800, 0.65], [1500, 0.55], [1200, 0.45], [1000, 0.40]];   // shrink_pdf في البرنامج
+  var MB = function (n) { return (n / 1048576).toFixed(2) + ' ميغابايت'; };
+
+  function imagesToPdf(pages) {             // صفحة لكل صورة: عرض 595 والطول بنسبة الصورة (كما يفعل البرنامج)
+    var enc = new TextEncoder(), chunks = [], len = 0, offs = [];
+    var push = function (x) { var u = typeof x === 'string' ? enc.encode(x) : x; chunks.push(u); len += u.length; };
+    var obj = function (n, body) { offs[n] = len; push(n + ' 0 obj\n'); body(); push('\nendobj\n'); };
+    var n = pages.length, kids = [];
+    for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    push('%PDF-1.4\n');
+    obj(1, function () { push('<< /Type /Catalog /Pages 2 0 R >>'); });
+    obj(2, function () { push('<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>'); });
+    pages.forEach(function (p, i) {
+      var base = 3 + i * 3, pw = 595, ph = Math.round(595 * p.h / p.w * 100) / 100;
+      var content = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+      obj(base, function () { push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 ' + (base + 1) + ' 0 R >> >> /Contents ' + (base + 2) + ' 0 R >>'); });
+      obj(base + 1, function () {
+        push('<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.jpg.length + ' >>\nstream\n');
+        push(p.jpg); push('\nendstream');
+      });
+      obj(base + 2, function () { push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'); });
+    });
+    var total = 3 + n * 3, xref = len;
+    push('xref\n0 ' + total + '\n0000000000 65535 f \n');
+    for (var k = 1; k < total; k++) push(('0000000000' + offs[k]).slice(-10) + ' 00000 n \n');
+    push('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    var out = new Uint8Array(len), at = 0;
+    chunks.forEach(function (c) { out.set(c, at); at += c.length; });
+    return out;
+  }
+
+  function isPdf(u) {                       // مثل البرنامج: «%PDF» في أول 1024 بايت
+    for (var i = 0; i < Math.min(u.length - 3, 1024); i++) {
+      if (u[i] === 0x25 && u[i + 1] === 0x50 && u[i + 2] === 0x44 && u[i + 3] === 0x46) return true;
+    }
+    return false;
+  }
+
+  function ladder(sources, render) {        // ← Promise<{bytes, step}>: أول درجة تحت الحد
+    var step = 0;
+    function tryStep() {
+      if (step >= LADDER.length) {
+        return Promise.reject(new Error('ملف الدعوة أكبر من حدّ الموقع (1.9 ميغابايت) حتى بعد التصغير. صوّر صفحات أقل أو أوضح.'));
+      }
+      var d = LADDER[step];
+      return Promise.all(sources.map(function (src) { return render(src, d[0], d[1]); })).then(function (jpgs) {
+        var bytes = imagesToPdf(jpgs);
+        if (bytes.length <= INVITE_LIMIT) return { bytes: bytes, step: step };
+        step++;
+        return tryStep();
+      });
+    }
+    return tryStep();
+  }
+
+  var pdfjsReady = null;                    // أداة قراءة PDF تُحمَّل فقط عند الحاجة (ملف PDF أكبر من الحد)
+  function loadPdfJs() {
+    if (pdfjsReady) return pdfjsReady;
+    pdfjsReady = new Promise(function (resolve, reject) {
+      var base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+      var sc = document.createElement('script');
+      sc.src = base + 'pdf.min.js';
+      sc.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js'; resolve(window.pdfjsLib); };
+      sc.onerror = function () { pdfjsReady = null; reject(new Error('تعذّر تصغير ملف PDF (لا اتصال). صوّر الدعوة بالكاميرا بدلاً منه.')); };
+      document.head.appendChild(sc);
+    });
+    return pdfjsReady;
+  }
+
+  function shrinkPdf(u) {                   // صفحات PDF → صور JPEG بسلّم البرنامج حتى يصغر تحت الحد
+    return loadPdfJs().then(function (lib) {
+      return lib.getDocument({ data: u }).promise;
+    }).then(function (doc) {
+      if (doc.numPages > MAX_PAGES) throw new Error('ملف الدعوة فيه ' + doc.numPages + ' صفحة، والحد ' + MAX_PAGES + '.');
+      var pages = [];
+      for (var i = 1; i <= doc.numPages; i++) pages.push(i);
+      return ladder(pages, function (n, side, q) {
+        return doc.getPage(n).then(function (page) {
+          var v1 = page.getViewport({ scale: 1 });
+          var scale = Math.min(2.5, side / Math.max(v1.width, v1.height));
+          var v = page.getViewport({ scale: scale });
+          var cv = document.createElement('canvas');
+          cv.width = Math.round(v.width); cv.height = Math.round(v.height);
+          var cx = cv.getContext('2d');
+          cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+          return page.render({ canvasContext: cx, viewport: v }).promise.then(function () { return canvasJpg(cv, q); });
+        });
+      });
+    });
+  }
+
+  function canvasJpg(cv, q) {
+    var url = cv.toDataURL('image/jpeg', q);
+    var bin = atob(url.split(',')[1]), jpg = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) jpg[i] = bin.charCodeAt(i);
+    return { jpg: jpg, w: cv.width, h: cv.height };
+  }
+
+  /* ---------- ملف الدعوة ---------- */
+  function showInvite() {
+    var box = $('pages');
+    box.innerHTML = '';
+    invite.pages.forEach(function (p) { var im = document.createElement('img'); im.src = p.url; im.alt = 'صفحة'; box.appendChild(im); });
+    var info = $('fileInfo');
+    if (invite.pdf) {
+      info.textContent = 'ملف PDF: ' + invite.pdf.name + ' · ' + MB(invite.pdf.size) +
+        (invite.pdf.size > INVITE_LIMIT ? ' · أكبر من حدّ الموقع (1.9)، سيُصغَّر تلقائياً عند الإرسال' : ' · مناسب للموقع');
+    } else if (invite.pages.length) {
+      info.textContent = 'صفحات مصوّرة: ' + invite.pages.length + ' من ' + MAX_PAGES +
+        '. تُجمع في ملف PDF واحد مناسب للموقع (أقل من 1.9 ميغابايت). صوّر الصفحة التالية إن وُجدت.';
+    } else {
+      info.textContent = 'ملف واحد للطلب: صوّر صفحات الدعوة فتُجمع في PDF واحد، أو اختر ملف PDF أو صورة.';
+    }
+    $('clearInvite').hidden = !(invite.pdf || invite.pages.length);
+    $('camInvite').textContent = invite.pages.length ? 'تصوير صفحة أخرى' : 'تصوير الدعوة';
+    refresh();
+  }
+
+  function addImages(files) {               // تُحفظ الصورة الأصلية (للجودة)، وصورة صغيرة للعرض فقط
+    var list = Array.prototype.slice.call(files || []);
+    return list.reduce(function (p, f) {
+      return p.then(function () {
+        if (invite.pages.length >= MAX_PAGES) throw new Error('الحد الأقصى ' + MAX_PAGES + ' صفحة');
+        return loadImage(f).then(function (img) { invite.pages.push({ file: f, url: shrink(img, 240, 0.6).url }); });
+      });
+    }, Promise.resolve()).catch(function (e) { slotError('file', e.message); }).then(showInvite);
+  }
+
+  function onPicked(files) {
+    files = Array.prototype.slice.call(files || []);
+    if (!files.length) return;
+    slotError('file', '');
+    var pdf = files.filter(function (f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); });
+    if (pdf.length) {
+      if (files.length > 1) return slotError('file', 'ملف الدعوة ملف واحد: اختر ملف PDF واحداً، أو صوراً فقط');
+      if (pdf[0].size > 30 * 1024 * 1024) return slotError('file', 'ملف PDF كبير جداً (' + MB(pdf[0].size) + ')');
+      invite = { pdf: pdf[0], pages: [] };
+      return showInvite();
+    }
+    if (files.some(function (f) { return !/^image\/(jpeg|png|webp)$/.test(f.type); })) {
+      return slotError('file', 'الصيغة غير مقبولة: PDF أو صورة JPG / PNG فقط');
+    }
+    invite.pdf = null;
+    addImages(files);
+  }
+
+  /** ملف الدعوة النهائي كما سيُرفع للموقع: {bytes, pages, shrunk}. PDF واحد، ≤ 1,900,000 بايت. */
+  function inviteBytes() {
+    if (invite.pdf) {
+      return invite.pdf.arrayBuffer().then(function (buf) {
+        var u = new Uint8Array(buf);
+        if (!u.length) throw new Error('ملف الدعوة فارغ');
+        if (!isPdf(u)) throw new Error('امتداد الملف ‎.pdf لكنه ليس ملف PDF حقيقياً');
+        if (u.length <= INVITE_LIMIT) return { bytes: u, pages: 0, shrunk: false };
+        return shrinkPdf(u).then(function (r) { return { bytes: r.bytes, pages: 0, shrunk: true }; });
+      });
+    }
+    if (invite.pages.length) {
+      return Promise.all(invite.pages.map(function (p) { return loadImage(p.file); })).then(function (imgs) {
+        return ladder(imgs, function (img, side, q) { return Promise.resolve(shrink(img, side, q)); });
+      }).then(function (r) { return { bytes: r.bytes, pages: invite.pages.length, shrunk: r.step > 0 }; });
+    }
+    return Promise.reject(new Error('أرفق ملف الدعوة: صوّرها أو اختر ملفاً'));
+  }
+
+  /* ---------- قراءة الجواز ---------- */
+  var mrzTarget = 0;
+  function readPassport(i, input) { mrzTarget = i; $(input).value = ''; $(input).click(); }
+
+  /** صورة أو PDF الجواز → ما يُرسل للقراءة (الصورة تُصغَّر، والـPDF كما هو حتى 4 ميغابايت). */
+  function passportPayload(file) {
+    var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (isPdf) {
+      if (file.size > 4 * 1024 * 1024) return Promise.reject(new Error('ملف PDF أكبر من 4 ميغابايت'));
+      return file.arrayBuffer().then(function (buf) { return { b64: toBase64(new Uint8Array(buf)), mime: 'application/pdf' }; });
+    }
+    return loadImage(file).then(function (img) { return { b64: toBase64(shrink(img, 2000, 0.85).jpg), mime: 'image/jpeg' }; });
+  }
+  function readOne(file) {                  // ← {file, res}
+    return passportPayload(file).then(function (p) { return call('apiReadPassport', token, p.b64, p.mime); },
+      function (e) { return { ok: false, error: e.message }; }).then(function (res) { return { file: file.name, res: res || {} }; });
+  }
+
+  var FIELD_NAMES = { passport: 'رقم الجواز', first: 'الاسم', last: 'الكنية', gender: 'الجنس',
+    birth_date: 'تاريخ الميلاد', expiry_date: 'تاريخ الانتهاء' };
+  /** كما يفعل البرنامج: الخانة الفارغة تُملأ، وما كتبته مخالفاً للجواز لا يُغيَّر بل يُذكر. ← {filled, different} */
+  function fillFromPassport(i, fields) {
+    var filled = [], different = [];
+    Object.keys(FIELD_NAMES).forEach(function (k) {
+      var el = $('p' + i + '_' + k), v = fields[k];
+      if (!el || !v) return;
+      var shown = /_date$/.test(k) ? v.split('-').reverse().join('/') : v;   // 1990-11-30 ← 30/11/1990
+      var old = el.value.trim();
+      var same = old.toUpperCase() === shown.toUpperCase() || (/_date$/.test(k) && textToIso(old) === v);
+      if (old && !same) { different.push(FIELD_NAMES[k] + ': كتبتَ «' + old + '» وفي الجواز «' + shown + '»'); return; }
+      if (!old) { el.value = shown; el.classList.remove('bad'); }
+      filled.push(FIELD_NAMES[k]);
+    });
+    return { filled: filled, different: different };
+  }
+  function readReport(lines, warn) {
+    return { cls: warn ? 'box warn' : 'box ok', text: lines.join('\n') };
+  }
+
+  function onPassportPhoto(file) {
+    if (!file) return;
+    var i = mrzTarget, btn = $('mrz' + i), up = $('mrzUp' + i), note = $('mrzNote' + i);
+    btn.disabled = up.disabled = true;
+    note.className = 'muted note';
+    note.textContent = 'جارٍ قراءة الجواز…';
+    readOne(file).then(function (r) {
+      var res = r.res;
+      btn.disabled = up.disabled = false;
+      if (res.login) return logout();
+      if (!res.ok) { note.className = 'box bad'; note.textContent = res.error || 'تعذّرت القراءة'; return; }
+      var got = fillFromPassport(i, res.fields);
+      saveDraft();
+      var lines = ['✔ مُلئ: ' + (got.filled.join('، ') || 'لا شيء جديد')];
+      if (got.different.length) lines.push('لم أغيّر ما كتبته لأنه يخالف الجواز:\n• ' + got.different.join('\n• '));
+      if (res.warnings.length) lines.push('انتبه: ' + res.warnings.join('، ') + '.');
+      lines.push('أكمل باليد: الأب، الأم، مكان الميلاد، مكان وتاريخ الإصدار.');
+      var rep = readReport(lines, got.different.length || res.warnings.length);
+      note.className = rep.cls; note.textContent = rep.text;
+    });
+  }
+
+  /** عدة جوازات معاً (حتى عدد الأشخاص المسموح): الأول لصاحب الطلب، والباقي مرافقون، كما في البرنامج. */
+  function readMany(files) {
+    files = Array.prototype.slice.call(files || []);
+    if (!files.length) return;
+    var note = $('multiNote'), btn = $('multiPick');
+    var extra = files.length - LISTS.maxPeople;
+    files = files.slice(0, LISTS.maxPeople);
+    btn.disabled = true;
+    note.className = 'muted note';
+    note.textContent = 'جارٍ قراءة ' + files.length + (files.length === 1 ? ' جواز…' : ' جوازات معاً…');
+    Promise.all(files.map(readOne)).then(function (all) {
+      btn.disabled = false;
+      if (all.some(function (r) { return r.res.login; })) return logout();
+      var found = all.filter(function (r) { return r.res.ok; }), lost = all.filter(function (r) { return !r.res.ok; });
+      var parts = [], warn = false, skipped = 0;
+      found.forEach(function (r, n) {
+        var f = r.res.fields, want = String(f.passport || '').toUpperCase(), idx = -1;
+        for (var i = 0; i < peopleCount && idx < 0; i++) {   // الجواز نفسه موجود → يُكمَّل؛ وإلا أول شخص بلا جواز
+          if (want && $('p' + i + '_passport').value.trim().toUpperCase() === want) idx = i;
+        }
+        for (var j = 0; j < peopleCount && idx < 0; j++) if (!$('p' + j + '_passport').value.trim()) idx = j;
+        if (idx < 0) {
+          if (peopleCount >= LISTS.maxPeople) { skipped++; return; }
+          addPerson({ marital: LISTS.marital[0] });
+          idx = peopleCount - 1;
+        }
+        var got = fillFromPassport(idx, f);
+        var head = (idx === 0 ? 'صاحب الطلب' : 'الشخص ' + (idx + 1)) + ' (' + r.file + '): ';
+        var line = head + '✔ ' + (got.filled.join('، ') || 'لا شيء جديد');
+        if (got.different.length) { warn = true; line += '\n  لم أغيّر ما كتبته: ' + got.different.join('؛ '); }
+        if (r.res.warnings.length) { warn = true; line += '\n  انتبه: ' + r.res.warnings.join('، '); }
+        if (idx > 0) line += '\n  اختر صلة القرابة.';
+        parts.push(line);
+      });
+      if (skipped || extra > 0) {
+        warn = true;
+        parts.push('⚠ لم أضف ' + (skipped + Math.max(0, extra)) + ' من الجوازات: الحد ' + LISTS.maxPeople +
+          (LISTS.maxPeople === 1 ? ' (الطلبات حالياً للأفراد فقط).' : ' أشخاص في الطلب.'));
+      }
+      if (lost.length) {
+        warn = true;
+        parts.push('⚠ صور لم أقرأ منها جوازاً: ' + lost.map(function (r) { return r.file; }).join('، ') +
+          '. صوّر صفحة الجواز كاملة وواضحة.');
+      }
+      if (found.length) parts.push('أكمل باليد لكل شخص: الأب، الأم، مكان الميلاد، مكان وتاريخ الإصدار.');
+      saveDraft();
+      note.className = found.length ? (warn ? 'box warn' : 'box ok') : 'box bad';
+      note.textContent = parts.join('\n');
+    });
+  }
+
+  /* ---------- الأشخاص ---------- */
+  function addPerson(data, keep) {          // keep: شخص محفوظ من قبل يُعرض حتى لو قلّ الحد بعده (لا يضيع شيء)
+    if (peopleCount >= LISTS.maxPeople && !keep) return;
+    var i = peopleCount++;
+    var card = document.createElement('div');
+    card.className = 'card person';
+    var head = document.createElement('div');
+    head.className = 'head';
+    var h = document.createElement('h2');
+    h.textContent = i === 0 ? 'صاحب الطلب' : 'الشخص ' + (i + 1);
+    head.appendChild(h);
+    if (i > 0) {
+      var del = document.createElement('button');
+      del.className = 'small del';
+      del.textContent = 'حذف';
+      del.onclick = function () { removePerson(i); };
+      head.appendChild(del);
+    }
+    card.appendChild(head);
+    var scans = document.createElement('div');
+    scans.className = 'row2';
+    scans.style.marginTop = '4px';
+    var scan = document.createElement('button');
+    scan.className = 'alt';
+    scan.id = 'mrz' + i;
+    scan.textContent = 'تصوير الجواز';
+    scan.onclick = function () { readPassport(i, 'mrzIn'); };
+    var up = document.createElement('button');
+    up.className = 'alt';
+    up.id = 'mrzUp' + i;
+    up.textContent = 'تحميل صورة الجواز';
+    up.onclick = function () { readPassport(i, 'mrzPick'); };
+    scans.appendChild(scan); scans.appendChild(up);
+    scans.hidden = !LISTS.mrz;                       // «قراءة الجواز: لا» في الإعدادات
+    card.appendChild(scans);
+    var note = document.createElement('div');
+    note.id = 'mrzNote' + i;
+    note.className = 'muted note';
+    card.appendChild(note);
+    var grid = document.createElement('div');
+    grid.className = 'two';
+    PERSON.forEach(function (f) {
+      if (f[0] === 'relation' && i === 0) return;
+      var box = document.createElement('div');
+      if (f[0] === 'notes' || (f[0] === 'passport' && i === 0)) box.className = 'full';
+      var id = 'p' + i + '_' + f[0];
+      var lab = document.createElement('label');
+      lab.htmlFor = id;
+      lab.textContent = f[1];
+      var el;
+      if (Array.isArray(f[2])) {
+        el = document.createElement('select');
+        options(el, f[2], 'اختر');
+      } else {
+        el = document.createElement('input');
+        el.setAttribute('autocomplete', 'off');
+        if (f[2] === 'date') { el.className = 'ltr'; el.placeholder = '30/11/1990'; el.setAttribute('inputmode', 'text'); }
+        if (f[2] === 'code' || f[2] === 'en' || f[2] === 'city') {
+          el.className = 'ltr up';
+          el.setAttribute('autocapitalize', 'characters');
+        }
+        if (f[2] === 'code') el.maxLength = 10;
+        if (f[2] === 'city') el.setAttribute('list', 'cities');
+      }
+      el.id = id;
+      if (data && data[f[0]] != null) el.value = data[f[0]];
+      var er = document.createElement('div');
+      er.className = 'err';
+      er.setAttribute('data-for', 'p' + i + '.' + f[0]);
+      box.appendChild(lab);
+      box.appendChild(f[2] === 'date' ? withCalendar(el, f[0]) : el);
+      box.appendChild(er);
+      grid.appendChild(box);
+    });
+    card.appendChild(grid);
+    $('people').appendChild(card);
+    refresh();
+  }
+
+  /* ---------- أيقونة التقويم لخانات التاريخ: تفتح تقويم الهاتف، والخانة تقبل الكتابة أيضاً ---------- */
+  var CAL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+    'stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>' +
+    '<path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></svg>';
+  function textToIso(v) {                  // 30/11/1990 أو 1990-11-30 → 1990-11-30 (لملء التقويم)، وإلا ''
+    var s = String(v || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\s+/g, '');
+    var m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(s), y, mo, d;
+    if (m) { y = m[1]; mo = m[2]; d = m[3]; }
+    else if ((m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(s))) { d = m[1]; mo = m[2]; y = m[3]; }
+    else return '';
+    return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+  }
+  function withCalendar(input, field) {
+    var wrap = document.createElement('div');
+    wrap.className = 'date-wrap';
+    var cal = document.createElement('label');
+    cal.className = 'cal';
+    cal.title = 'اختر من التقويم';
+    cal.innerHTML = CAL_SVG;
+    var pick = document.createElement('input');
+    pick.type = 'date';
+    pick.tabIndex = -1;
+    pick.setAttribute('aria-label', 'التقويم');
+    if (field !== 'expiry_date') pick.max = today();         // الميلاد والإصدار لا يكونان في المستقبل
+    else pick.min = today();                                  // الجواز لا يكون منتهياً
+    var sync = function () { pick.value = textToIso(input.value) || (field === 'birth_date' ? '1990-01-01' : today()); };
+    pick.addEventListener('pointerdown', sync);
+    pick.addEventListener('focus', sync);
+    pick.addEventListener('change', function () {
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(pick.value);
+      if (!m) return;
+      input.value = m[3] + '/' + m[2] + '/' + m[1];
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.classList.remove('bad');
+    });
+    cal.appendChild(pick);
+    wrap.appendChild(input);
+    wrap.appendChild(cal);
+    return wrap;
+  }
+
+  /* ---------- الأرقام الاحتياطية: خانة لكل رقم مع ✕، وزر «＋ رقم احتياطي» (كما في البرنامج) ---------- */
+  function backupValues() {
+    return Array.prototype.map.call($('backupsList').querySelectorAll('input'), function (e) { return e.value; });
+  }
+  function setBackups(list) {                // خانة واحدة فارغة على الأقل، ظاهرة منذ البداية
+    $('backupsList').innerHTML = '';
+    list = (list || []).length ? list : [''];
+    list.forEach(function (v) { addBackupRow(v, false); });
+  }
+  function addBackupRow(value, focus) {
+    var i = $('backupsList').children.length;
+    var row = document.createElement('div');
+    row.className = 'bk-row';
+    var box = document.createElement('div');
+    var input = document.createElement('input');
+    input.id = 'backups_' + i;
+    input.className = 'ltr';
+    input.setAttribute('inputmode', 'tel');
+    input.setAttribute('autocomplete', 'off');
+    input.placeholder = 'رقم احتياطي ' + (i + 1);
+    input.value = value || '';
+    var er = document.createElement('div');
+    er.className = 'err';
+    er.setAttribute('data-for', 'backups.' + i);
+    box.appendChild(input); box.appendChild(er);
+    var x = document.createElement('button');
+    x.className = 'del';
+    x.type = 'button';
+    x.textContent = '✕';
+    x.setAttribute('aria-label', 'حذف الرقم');
+    x.onclick = function () {
+      var vals = backupValues();
+      vals.splice(i, 1);                     // آخر خانة لا تختفي: تُفرَّغ فقط
+      setBackups(vals);
+      $('numsForm').innerHTML = '';
+      saveDraft();
+    };
+    row.appendChild(box); row.appendChild(x);
+    $('backupsList').appendChild(row);
+    if (focus) { input.focus(); input.scrollIntoView({ block: 'center' }); }
+  }
+
+  /* ---------- التحقق من الأرقام: موجود وآخر اتصال، حسب آخر تحديث لبرنامج VisaFG Monitor ---------- */
+  function allNumbers() { return [$('phone').value].concat(backupValues()).filter(function (v) { return String(v).trim(); }); }
+  function showNumbers(target, numbers) {
+    target.innerHTML = '<div class="muted note">جارٍ التحقق من الأرقام…</div>';
+    if (!numbers.length) { target.innerHTML = '<div class="muted note">اكتب رقم الهاتف أولاً.</div>'; return Promise.resolve(); }
+    return call('apiCheckNumbers', token, numbers).then(function (res) {
+      target.innerHTML = '';
+      if (res && res.login) return logout();
+      var box = document.createElement('div');
+      box.className = 'nums';
+      if (!res || !res.ok) { box.className = 'box bad'; box.textContent = (res && res.error) || 'تعذّر التحقق'; target.appendChild(box); return; }
+      if (!res.ready) { box.className = 'muted note'; box.textContent = 'لم ترفع الإدارة بيانات الأرقام بعد، فلا يمكن التحقق الآن.'; target.appendChild(box); return; }
+      res.items.forEach(function (it) {
+        var line = document.createElement('div');
+        line.className = 'n';
+        var num = document.createElement('b'); num.textContent = it.number;
+        var st = document.createElement('span');
+        st.className = it.found ? 'yes' : 'no';
+        st.textContent = it.found ? 'موجود' + (it.lastSeen ? ' · آخر اتصال ' + it.lastSeen : ' · لم يتصل') : 'غير موجود';
+        line.appendChild(num); line.appendChild(st);
+        box.appendChild(line);
+      });
+      if (!res.items.length) { box.className = 'muted note'; box.textContent = 'لا يوجد رقم صحيح للتحقق منه.'; }
+      target.appendChild(box);
+      var when = document.createElement('div');
+      when.className = 'muted note';
+      when.textContent = 'حسب آخر تحديث لبرنامج الإدارة' + (res.at ? ': ' + res.at : '');
+      target.appendChild(when);
+    });
+  }
+
+  function removePerson(i) {
+    var data = collect().people;
+    data.splice(i, 1);
+    $('people').innerHTML = '';
+    peopleCount = 0;
+    data.forEach(function (p) { addPerson(p, true); });
+    saveDraft();
+    checkLimit();
+  }
+
+  /** طلب فيه أشخاص أكثر من الحد الحالي (غيّرتَه من الكمبيوتر بعد أن بدأ): يبقى كما هو مع رسالة، والموظف يحذف الزائد. */
+  function checkLimit() {
+    var over = peopleCount > LISTS.maxPeople;
+    slotError('people', !over ? '' : LISTS.maxPeople === 1 ? 'الطلبات حالياً للأفراد فقط: شخص واحد. احذف المرافقين.'
+      : 'الحد الأقصى حالياً ' + LISTS.maxPeople + ' أشخاص في الطلب. احذف الزائد.');
+    refresh();
+  }
+
+  /* ---------- جمع البيانات والمسودة ---------- */
+  var BOOKING_KEYS = ['office', 'visa_type', 'phone'];
+  function collect() {
+    var b = {};
+    BOOKING_KEYS.forEach(function (k) { b[k] = $(k).value; });
+    b.backups = backupValues();
+    b.people = [];
+    for (var i = 0; i < peopleCount; i++) {
+      var p = {};
+      PERSON.forEach(function (f) { var el = $('p' + i + '_' + f[0]); if (el) p[f[0]] = el.value; });
+      b.people.push(p);
+    }
+    return b;
+  }
+
+  function saveDraft() { store.set(DRAFT_KEY, JSON.stringify(collect())); }
+
+  function fill(b) {
+    b = b || {};
+    BOOKING_KEYS.forEach(function (k) { $(k).value = b[k] || ''; });
+    if (!$('visa_type').value) $('visa_type').value = LISTS.defaultVisa;
+    setBackups(Array.isArray(b.backups) ? b.backups : String(b.backups || '').split(/[\n,;]+/).filter(Boolean));
+    $('numsForm').innerHTML = '';
+    $('people').innerHTML = '';
+    peopleCount = 0;
+    (b.people && b.people.length ? b.people : [{ marital: LISTS.marital[0] }]).forEach(function (p) { addPerson(p, true); });
+    invite = { pdf: null, pages: [] };
+    showInvite();
+  }
+
+  function refresh() {
+    $('add').hidden = peopleCount >= LISTS.maxPeople;
+    var has = invite.pdf ? 'مرفق (PDF)' : invite.pages.length ? 'مرفق (' + invite.pages.length + ' صفحات)' : 'غير مرفق';
+    $('count').textContent = 'الأشخاص: ' + peopleCount + ' من ' + LISTS.maxPeople + ' · ملف الدعوة: ' + has;
+  }
+
+  /* ---------- الأخطاء ---------- */
+  function slotError(key, msg) {
+    var slot = document.querySelector('.err[data-for="' + key + '"]');
+    if (slot) slot.textContent = msg;
+  }
+
+  /** الأخطاء بترتيبها في الصفحة من الأعلى إلى الأسفل: الانتقال إلى أولها مع المؤشر فيه، و«الخطأ التالي» إلى الأقرب بعده. */
+  var errorSpots = [];
+  function errorSpot(e) {                   // الخانة نفسها إن وُجدت، وإلا مكان رسالة الخطأ
+    return $(e.key.replace('.', '_')) || document.querySelector('.err[data-for="' + e.key + '"]');
+  }
+  function goToError(el) {
+    if (!el) return;
+    el.scrollIntoView({ block: 'center' });
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) {
+      try { el.focus({ preventScroll: true }); } catch (x) { el.focus(); }
+    }
+  }
+  function remainingErrors() {              // ما زال أحمر أو فيه رسالة (ما صُحِّح يخرج من القائمة)
+    return errorSpots.filter(function (s) {
+      return s.el && (s.el.classList.contains('bad') || (s.slot && s.slot.textContent));
+    });
+  }
+  function nextError() {
+    var left = remainingErrors();
+    if (!left.length) { $('topErr').hidden = true; $('errNav').hidden = true; return; }
+    var y = window.scrollY + window.innerHeight / 2;  // الأقرب بعد موضعك الحالي، ثم يعود إلى الأول
+    var after = left.filter(function (s) { return s.el.getBoundingClientRect().top + window.scrollY > y + 20; });
+    goToError((after[0] || left[0]).el);
+    errorCount(left.length);
+  }
+  function errorCount(n) {
+    var top = $('topErr');
+    top.innerHTML = '';
+    var t = document.createElement('span');
+    t.textContent = n === 1 ? 'صحّح الخطأ المشار إليه باللون الأحمر ثم أعد الإرسال.'
+      : n === 2 ? 'صحّح الخطأين المشار إليهما باللون الأحمر ثم أعد الإرسال.'
+      : 'صحّح الأخطاء المشار إليها باللون الأحمر (' + n + ') ثم أعد الإرسال.';
+    top.appendChild(t);
+    top.hidden = false;
+    // زر في الشريط السفلي فوق «إرسال الطلب»: ظاهر دائماً مهما نزل الموظف في الصفحة
+    $('errNavText').textContent = n === 1 ? 'تبقّى خطأ واحد' : n === 2 ? 'تبقّى خطآن' : n <= 10 ? 'تبقّت ' + n + ' أخطاء' : 'تبقّى ' + n + ' خطأً';
+    $('errNavBtn').textContent = n === 1 ? 'اذهب إلى الخطأ' : 'الخطأ التالي';
+    $('errNav').hidden = false;
+  }
+  function showErrors(list) {
+    document.querySelectorAll('.err[data-for]').forEach(function (e) { e.textContent = ''; });
+    document.querySelectorAll('input.bad, select.bad, textarea.bad').forEach(function (e) { e.classList.remove('bad'); });
+    errorSpots = [];
+    list.forEach(function (e) {
+      var slot = document.querySelector('.err[data-for="' + e.key + '"]');
+      if (slot && !slot.textContent) slot.textContent = e.msg;
+      var input = $(e.key.replace('.', '_'));
+      if (input) input.classList.add('bad');
+      var el = errorSpot(e);
+      if (el && !errorSpots.some(function (s) { return s.el === el; })) errorSpots.push({ el: el, slot: slot });
+    });
+    errorSpots.sort(function (a, b) {               // ترتيب الصفحة، لا ترتيب الفحص
+      return a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+    var top = $('topErr');
+    top.hidden = !list.length;
+    $('errNav').hidden = !list.length;
+    if (!list.length) return;
+    errorCount(errorSpots.length || list.length);
+    goToError(errorSpots.length ? errorSpots[0].el : top);
+  }
+  /** تصحيح خانة يزيل أحمرها ورسالتها فوراً، فلا يعود إليها «الخطأ التالي». */
+  function clearFieldError(e) {
+    var el = e.target;
+    if (!el || !el.classList || !el.classList.contains('bad')) return;
+    el.classList.remove('bad');
+    var slot = document.querySelector('.err[data-for="' + el.id.replace('_', '.') + '"]');
+    if (slot) slot.textContent = '';
+    var left = remainingErrors().length;
+    if (!left) { $('topErr').hidden = true; $('errNav').hidden = true; } else errorCount(left);
+  }
+
+  /* ---------- المراجعة ثم الإرسال ---------- */
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function mode(which) {                    // 'form' | 'review' | 'list' | 'guide'
+    $('app').hidden = which !== 'form';
+    $('review').hidden = which !== 'review';
+    $('list').hidden = which !== 'list';
+    $('guide').hidden = which !== 'guide';
+    if (which !== 'form') $('errNav').hidden = true;
+    $('bar').hidden = which === 'list' || which === 'guide';
+    $('next').hidden = which !== 'form';
+    $('reviewBtns').hidden = which !== 'review';
+    window.scrollTo(0, 0);
+  }
+
+  var HIDDEN = ['معرف العائلة', 'ملف الدعوة', 'اسم الحجز'];   // أعمدة داخلية لا تُعرض للمكتب
+  function rowsCard(title, headers, rows) {
+    var wrap = document.createElement('div');
+    rows.forEach(function (row, i) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      var h = document.createElement('h2');
+      h.textContent = (title ? title + ' · ' : '') + (i === 0 ? 'صاحب الطلب' : 'الشخص ' + (i + 1));
+      card.appendChild(h);
+      var dl = document.createElement('dl');
+      headers.forEach(function (hd, c) {
+        if (HIDDEN.indexOf(hd) >= 0 || row[c] === '' || row[c] == null) return;
+        var dt = document.createElement('dt'); dt.textContent = hd;
+        var dd = document.createElement('dd'); dd.textContent = row[c];
+        dl.appendChild(dt); dl.appendChild(dd);
+      });
+      card.appendChild(dl);
+      wrap.appendChild(card);
+    });
+    return wrap;
+  }
+
+  function openList() {
+    var body = $('listBody');
+    body.innerHTML = '<p class="muted">جارٍ التحميل…</p>';
+    mode('list');
+    call('apiMyRequests', token).then(function (res) {
+      if (res && res.login) return logout();
+      body.innerHTML = '';
+      if (!res || !res.ok) { body.innerHTML = ''; var e = document.createElement('div'); e.className = 'box bad'; e.textContent = (res && res.error) || 'تعذّر التحميل'; body.appendChild(e); return; }
+      if (!res.items.length) { body.innerHTML = '<p class="muted">لم ترسل أي طلب بعد.</p>'; return; }
+      res.items.forEach(function (it) {
+        var card = document.createElement('div');
+        card.className = 'card';
+        var head = document.createElement('div');
+        head.className = 'head';
+        var h = document.createElement('h2'); h.textContent = it.name + ' · ' + it.passport;
+        var st = document.createElement('span');
+        st.className = 'pill ' + (/ملغ|مرفوض/.test(it.status) ? 'bad' : it.status === 'جديد' ? 'warn' : 'ok');
+        st.textContent = it.status;
+        head.appendChild(h); head.appendChild(st);
+        card.appendChild(head);
+        var m = document.createElement('div');
+        m.className = 'muted';
+        m.textContent = it.at + ' · الأشخاص: ' + it.people + ' · ملف الدعوة: ' + (it.file ? 'مرفق' : 'لا يوجد');
+        card.appendChild(m);
+        var more = document.createElement('button');
+        more.className = 'small'; more.style.marginTop = '8px';
+        more.textContent = 'عرض البيانات';
+        var details = rowsCard('', res.headers, it.rows);
+        details.hidden = true;
+        more.onclick = function () { details.hidden = !details.hidden; more.textContent = details.hidden ? 'عرض البيانات' : 'إخفاء البيانات'; };
+        card.appendChild(more);
+        card.appendChild(details);
+        body.appendChild(card);
+      });
+    });
+  }
+
+  function openReview() {
+    $('done').hidden = true;
+    $('reviewMsg').hidden = true;
+    var data = collect();
+    var checked = validateBooking(data, today(), LISTS);
+    var errors = checked.errors.slice();
+    if (!invite.pdf && !invite.pages.length) errors.push({ key: 'file', msg: 'أرفق ملف الدعوة: صوّرها أو اختر ملفاً' });
+    showErrors(errors);
+    if (errors.length) return;
+    var btn = $('next');
+    btn.disabled = true;
+    btn.textContent = 'جارٍ تجهيز ملف الدعوة…';
+    inviteBytes().then(function (inv) {
+      btn.disabled = false;
+      btn.textContent = 'إرسال الطلب';
+      var bytes = inv.bytes;
+      if (bytes.length > INVITE_LIMIT || !isPdf(bytes)) throw new Error('ملف الدعوة غير مناسب للموقع');
+      var main = checked.booking.people[0];
+      var pdfName = main.passport + '.pdf';
+      var rows = bookingRows_(checked.booking, '', pdfName, '', LISTS);
+      var body = $('reviewBody');
+      body.innerHTML = '';
+      var numsCard = document.createElement('div');
+      numsCard.className = 'card';
+      numsCard.innerHTML = '<h2>أرقام الهاتف</h2>';
+      var numsBody = document.createElement('div');
+      numsCard.appendChild(numsBody);
+      body.appendChild(numsCard);
+      showNumbers(numsBody, [checked.booking.phone].concat(checked.booking.backups));
+      body.appendChild(rowsCard('', HEADERS, rows));
+      var f = document.createElement('div');
+      f.className = 'card';
+      f.innerHTML = '<h2>ملف الدعوة</h2>';
+      var fl = document.createElement('div');
+      fl.className = 'box ok';
+      fl.style.margin = '10px 0 0';
+      fl.textContent = '✔ ملف واحد PDF · ' + MB(bytes.length) + (inv.pages ? ' · ' + inv.pages + ' صفحات' : '') +
+        ' · مناسب للموقع (الحد 1.9 ميغابايت)' + (inv.shrunk ? ' · صُغِّر تلقائياً' : '');
+      f.appendChild(fl);
+      body.appendChild(f);
+      ready = { data: data, b64: toBase64(bytes), noBackups: !checked.booking.backups.length };
+      mode('review');
+    }).catch(function (e) {
+      btn.disabled = false;
+      btn.textContent = 'إرسال الطلب';
+      showErrors([{ key: 'file', msg: e.message }]);
+    });
+  }
+
+  function send() {
+    if (!ready) return mode('form');
+    if (ready.noBackups) { $('modal').hidden = false; $('modalAdd').focus(); return; }
+    doSend();
+  }
+
+  /* ---------- الإرسال: الملف قطعاً متوازية مع شريط تقدّم و«إلغاء»، ثم تسجيل الطلب بخطوة واحدة ---------- */
+  var PART = 90000, PARALLEL = 6;
+  var sending = null;                       // {id, parts, cancelled}
+  function progress(pct, text, canCancel) {
+    $('progress').hidden = false;
+    $('pBar').style.width = Math.round(pct) + '%';
+    $('pPct').textContent = Math.round(pct) + '%';
+    $('pText').textContent = text;
+    $('pCancel').disabled = !canCancel;
+  }
+  function sendFailed(msg, errors) {
+    $('progress').hidden = true;
+    sending = null;
+    if (errors && errors.length) { mode('form'); showErrors(errors); return; }
+    var top = $('topErr');
+    top.textContent = 'لم يُرسَل الطلب. ' + (msg || 'حاول من جديد.');
+    top.hidden = false;
+    mode('form');
+  }
+  function uploadParts(job, chunks) {       // ← Promise؛ PARALLEL قطع في وقت واحد، ومحاولة ثانية لكل قطعة
+    var next = 0, done = 0;
+    return new Promise(function (resolve, reject) {
+      function one() {
+        if (job.cancelled) return;
+        if (next >= chunks.length) return;
+        var i = next++;
+        var attempt = function (left) {
+          call('apiUploadPart', token, job.id, i, chunks[i]).then(function (res) {
+            if (job.cancelled) return;
+            if (res && res.ok) {
+              done++;
+              progress(5 + 85 * done / chunks.length, 'جارٍ رفع ملف الدعوة… (' + done + ' من ' + chunks.length + ')', true);
+              if (done === chunks.length) resolve(); else one();
+            } else if (res && res.login) { reject({ login: true }); }
+            else if (left > 0) { attempt(left - 1); }
+            else { reject({ error: (res && res.error) || 'انقطع الاتصال أثناء رفع الملف' }); }
+          });
+        };
+        attempt(1);
+      }
+      for (var k = 0; k < Math.min(PARALLEL, chunks.length); k++) one();
+    });
+  }
+  function doSend() {
+    $('modal').hidden = true;
+    if (sending || !ready) return;
+    var chunks = [];
+    for (var i = 0; i < ready.b64.length; i += PART) chunks.push(ready.b64.slice(i, i + PART));
+    var job = sending = { id: (Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/g, '').slice(0, 24), parts: chunks.length, cancelled: false };
+    $('reviewMsg').hidden = true;
+    progress(3, 'جارٍ تجهيز الطلب…', true);
+    uploadParts(job, chunks).then(function () {
+      if (job.cancelled) return;
+      progress(92, 'جارٍ حفظ الطلب…', false);              // من هنا لا إلغاء: الطلب يُسجَّل الآن
+      return call('apiSubmit', token, ready.data, { upload: job.id, parts: job.parts }).then(function (res) {
+        if (res && res.ok) {
+          progress(100, 'تم الإرسال', false);
+          setTimeout(function () {
+            $('progress').hidden = true;
+            sending = null;
+            ready = null;
+            store.del(DRAFT_KEY);
+            fill(null);
+            showStats(res.stats);
+            mode('form');
+            var box = $('done');
+            box.textContent = 'تم إرسال الطلب: ' + res.name + ' (' + res.passport + ')، عدد الأشخاص ' + res.people +
+              '، مع ملف الدعوة. تجده في «طلباتي».';
+            box.hidden = false;
+          }, 350);
+          return;
+        }
+        if (res && res.login) { $('progress').hidden = true; sending = null; logout(); $('lerr').textContent = res.error || ''; return; }
+        if (res && res.app) showApp(res.app);
+        sendFailed(res && res.error, res && res.errors);
+      });
+    }, function (e) {
+      if (job.cancelled) return;
+      if (e && e.login) { $('progress').hidden = true; sending = null; logout(); return; }
+      sendFailed(e && e.error);
+    });
+  }
+  function cancelSend() {
+    if (!sending || $('pCancel').disabled) return;
+    sending.cancelled = true;
+    call('apiDiscard', token, sending.id, sending.parts);   // تُحذف القطع المرفوعة؛ لا يُسجَّل أي طلب
+    sending = null;
+    $('progress').hidden = true;
+    var msg = $('reviewMsg');                // تبقى في شاشة المراجعة: «تأكيد الإرسال» من جديد أو «تعديل»
+    msg.textContent = 'أُلغي الإرسال، ولم يُرفع الطلب. بياناتك باقية: اضغط «تأكيد الإرسال» من جديد أو «تعديل».';
+    msg.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- الدخول والخروج ---------- */
+  function showStats(s) {
+    if (!s) return;
+    $('sReq').textContent = s.total.requests;
+    $('sPeople').textContent = s.total.people;
+    $('sFiles').textContent = s.total.files;
+    $('sBooked').textContent = s.booked || 0;
+  }
+
+  /** حالة التطبيق من «الإعدادات»: متوقف (لا إرسال، مع رسالتك) وإشعار للمكاتب. */
+  function showApp(app) {
+    if (!app) return;
+    $('updateBox').hidden = !app.version || app.version === APP_VERSION;   // نُشر إصدار أحدث من هذه النسخة
+    var p = $('paused'), n = $('notice');
+    p.textContent = app.running ? '' : app.stopMsg;
+    p.hidden = app.running;
+    n.textContent = app.notice || '';
+    n.hidden = !app.notice;
+    $('next').disabled = !app.running;
+    $('next').textContent = app.running ? 'إرسال الطلب' : 'الإرسال متوقف حالياً';
+    if (app.maxPeople && app.maxPeople !== LISTS.maxPeople) {   // غيّرتَ عدد الأشخاص من الكمبيوتر: يُطبَّق فوراً
+      LISTS.maxPeople = app.maxPeople;
+      document.querySelectorAll('[data-max]').forEach(function (e) { e.textContent = LISTS.maxPeople; });
+      refresh();
+    }
+    checkLimit();
+  }
+
+  function enter(name, stats, app) {
+    $('login').hidden = true;
+    $('bar').hidden = false;
+    mode('form');
+    showApp(app || LISTS);
+    $('hello').textContent = name;
+    $('who').textContent = 'مرحباً، ' + name;
+    $('mine').hidden = $('logout').hidden = $('help').hidden = false;
+    showStats(stats);
+    var draft = null;
+    try { draft = JSON.parse(store.get(DRAFT_KEY) || 'null'); } catch (e) {}
+    fill(draft);
+    checkLimit();
+    if (!store.get(GUIDE_KEY)) openGuide();       // أول تشغيل: الشرح خطوة خطوة
+  }
+
+  function logout() {
+    token = '';
+    ready = null;
+    store.del(TOKEN_KEY);
+    $('app').hidden = true;
+    $('review').hidden = true;
+    $('bar').hidden = true;
+    $('login').hidden = false;
+    $('lp').value = '';
+    $('mine').hidden = $('logout').hidden = $('help').hidden = true;
+    $('guide').hidden = true;
+    $('who').textContent = 'طلبات الحجز';
+    $('done').hidden = $('topErr').hidden = true;
+  }
+
+  function login() {
+    var btn = $('lbtn');
+    $('lerr').textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الدخول…';
+    call('apiLogin', $('lu').value, $('lp').value).then(function (res) {
+      btn.disabled = false;
+      btn.textContent = 'دخول';
+      if (!res || !res.ok) { $('lerr').textContent = (res && res.error) || 'تعذّر الدخول'; return; }
+      token = res.token;
+      store.set(TOKEN_KEY, token);
+      enter(res.name, res.stats, res.app);
+    });
+  }
+
+  /* ---------- التحديث: يعيد فتح التطبيق بآخر إصدار منشور (البيانات المكتوبة محفوظة في الهاتف) ---------- */
+  function update() {
+    if ((invite.pdf || invite.pages.length) &&
+        !window.confirm('ملف الدعوة المرفق لن يبقى بعد التحديث وستحتاج إلى إرفاقه من جديد. باقي البيانات محفوظة. هل تريد التحديث الآن؟')) return;
+    saveDraft();
+    if (window.API_URL) window.location.replace(window.location.pathname + '?v=' + Date.now());   // يتجاوز النسخة المخزّنة
+    else if (APP_URL) window.top.location.href = APP_URL;
+    else window.top.location.reload();
+  }
+
+  /* ---------- البداية ---------- */
+  options($('office'), LISTS.offices, 'اختر');
+  options($('visa_type'), LISTS.visas);     // الأول هو الافتراضي (ترتيب ورقة «أنواع الفيزا»)
+  var dl = document.createElement('datalist');
+  dl.id = 'cities';
+  LISTS.cities.forEach(function (c) { dl.appendChild(new Option(c, c)); });
+  document.body.appendChild(dl);
+
+  $('lbtn').onclick = login;
+  document.querySelectorAll('.ver').forEach(function (e) { e.textContent = APP_VERSION; });
+  $('updateBtn').onclick = update;
+  $('updateBtn2').onclick = update;
+  $('updateNow').onclick = update;
+  $('lp').onkeydown = function (e) { if (e.key === 'Enter') login(); };
+  /** تسجيل الخروج بتأكيد: يمسح من الهاتف الطلب غير المرسل أيضاً (إن كان الهاتف لأكثر من مكتب). */
+  function askLogout() {
+    var c = collect();
+    var typed = c.phone || c.backups.some(Boolean) || c.people.some(function (p) { return p.passport || p.first || p.last; });
+    if (!window.confirm(typed ? 'تسجيل الخروج؟ سيُمسح من الهاتف الطلب الذي لم تُرسله بعد.' : 'تسجيل الخروج؟')) return;
+    store.del(DRAFT_KEY);
+    invite = { pdf: null, pages: [] };
+    logout();
+  }
+  $('logout').onclick = askLogout;
+  $('logout2').onclick = askLogout;
+  $('mine').onclick = openList;
+  $('help').onclick = function () { openGuide(); };
+  /* ---------- الشرح: خطوات ---------- */
+  var slide = 0, slides = Array.prototype.slice.call(document.querySelectorAll('#slides .slide'));
+  slides.forEach(function () { $('dots').appendChild(document.createElement('i')); });
+  function showSlide(n) {
+    slide = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (el, i) { el.hidden = i !== slide; });
+    Array.prototype.forEach.call($('dots').children, function (d, i) { d.className = i === slide ? 'on' : ''; });
+    $('gCount').textContent = (slide + 1) + ' من ' + slides.length;
+    $('gPrev').hidden = !slide;                       // الخطوة الأولى: «التالي» بعرض السطر كله
+    $('gNext').style.gridColumn = slide ? '' : '1 / -1';
+    $('gNext').textContent = slide === slides.length - 1 ? 'فهمت، ابدأ' : 'التالي';
+  }
+  function closeGuide() { store.set(GUIDE_KEY, '1'); mode('form'); }
+  function openGuide() { showSlide(0); mode('guide'); }
+  $('gNext').onclick = function () { if (slide === slides.length - 1) closeGuide(); else showSlide(slide + 1); };
+  $('gPrev').onclick = function () { showSlide(slide - 1); };
+  $('gSkip').onclick = closeGuide;
+  var touchX = null;                        // السحب بالإصبع: لليسار = التالي (الصفحة من اليمين لليسار)
+  $('slides').addEventListener('touchstart', function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+  $('slides').addEventListener('touchend', function (e) {
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    touchX = null;
+    if (Math.abs(dx) > 50) showSlide(slide + (dx < 0 ? 1 : -1));
+  });
+  document.querySelectorAll('[data-max]').forEach(function (e) { e.textContent = LISTS.maxPeople; });
+  if (!LISTS.mrz) document.querySelectorAll('[data-mrz]').forEach(function (e) { e.hidden = true; });
+  $('listBack').onclick = function () { mode('form'); };
+  $('add').onclick = function () { addPerson({ marital: LISTS.marital[0] }); saveDraft(); };
+  $('next').onclick = openReview;
+  $('back').onclick = function () { ready = null; mode('form'); };
+  $('send').onclick = send;
+  $('modalSend').onclick = doSend;
+  $('pCancel').onclick = cancelSend;
+  $('modalAdd').onclick = function () {
+    $('modal').hidden = true;
+    ready = null;
+    mode('form');
+    var empty = Array.prototype.filter.call($('backupsList').querySelectorAll('input'), function (e) { return !e.value.trim(); })[0];
+    if (empty) { empty.focus(); empty.scrollIntoView({ block: 'center' }); } else addBackupRow('', true);
+  };
+  $('addBackup').onclick = function () { addBackupRow('', true); };
+  $('checkNums').onclick = function () { showNumbers($('numsForm'), allNumbers()); };
+  $('camInvite').onclick = function () { $('camInviteIn').value = ''; $('camInviteIn').click(); };
+  $('pickInvite').onclick = function () { $('pickInviteIn').value = ''; $('pickInviteIn').click(); };
+  $('camInviteIn').onchange = function () { onPicked(this.files); };
+  $('pickInviteIn').onchange = function () { onPicked(this.files); };
+  $('clearInvite').onclick = function () { invite = { pdf: null, pages: [] }; showInvite(); };
+  $('mrzIn').onchange = function () { onPassportPhoto(this.files && this.files[0]); };
+  $('mrzPick').onchange = function () { onPassportPhoto(this.files && this.files[0]); };
+  $('multiPick').onclick = function () { $('multiIn').value = ''; $('multiIn').click(); };
+  $('multiIn').onchange = function () { readMany(this.files); };
+  $('multiCard').hidden = !LISTS.mrz;
+  $('app').addEventListener('input', saveDraft);
+  $('app').addEventListener('input', clearFieldError);
+  $('errNavBtn').onclick = nextError;
+  $('app').addEventListener('change', clearFieldError);
+  $('app').addEventListener('input', function (e) {           // نتيجة التحقق القديمة لا تبقى بعد تغيير رقم
+    if (e.target.id === 'phone' || /^backups_/.test(e.target.id)) $('numsForm').innerHTML = '';
+  });
+  $('app').addEventListener('change', saveDraft);
+
+  if (!token) { $('login').hidden = false; return; }
+  call('apiMe', token).then(function (res) {
+    if (res && res.ok) enter(res.name, res.stats, res.app);
+    else { logout(); if (res && res.error) $('lerr').textContent = res.error; }
+  });
+}
+if (window.API_URL) bootApp(); else startApp();
+</script>
+</body>
+</html>
