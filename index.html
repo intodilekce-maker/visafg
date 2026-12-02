@@ -225,6 +225,13 @@
       bottom 10px right 10px, bottom 10px right 10px, bottom 10px left 10px, bottom 10px left 10px;
     padding:30px 16px 26px; }
   .citygrid button.on { color:var(--main-ink); }
+  .vbox { width:100%; max-width:440px; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:14px; }
+  .vhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .vhead b { font-size:18px; white-space:nowrap; }
+  .vhead button, .modal .vhead .ghost { width:auto; flex:none; padding:4px 16px; margin:0; }
+  .vbox video { display:block; width:100%; max-height:66vh; border-radius:14px; background:#000; }
+  .vbox .main { margin-top:12px; }
+  .g-video { width:100%; margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:10px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -356,6 +363,7 @@
       <span class="muted" id="gCount"></span>
       <button class="small ghost" id="gSkip">تخطّي</button>
     </div>
+    <button class="alt g-video" id="guideVideo">▶ شاهد فيديو الشرح</button>
     <div class="slides" id="slides">
       <div class="slide card">
         <div class="g-icon">V</div>
@@ -440,6 +448,14 @@
     <div class="ptext"><span id="pText"></span><b id="pPct">0%</b></div>
     <button class="del pcancel" id="pCancel">إلغاء</button>
     <p class="muted">يمكنك الإلغاء قبل أن يُحفظ الطلب، فلا يُرفع منه شيء.</p>
+  </div>
+</div>
+
+<div class="modal" id="vidModal" hidden>
+  <div class="vbox" role="dialog" aria-modal="true" aria-label="فيديو شرح التطبيق">
+    <div class="vhead"><b>شرح التطبيق</b><button class="small ghost" id="vidSkip">تخطّي</button></div>
+    <video id="vid" playsinline controls controlslist="nodownload nofullscreen" preload="metadata"></video>
+    <button class="main" id="vidDone">ابدأ</button>
   </div>
 </div>
 
@@ -1548,7 +1564,7 @@ function startApp() {
     try { draft = JSON.parse(store.get(DRAFT_KEY) || 'null'); } catch (e) {}
     fill(draft);
     checkLimit();
-    if (!store.get(GUIDE_KEY)) openGuide();       // أول تشغيل: الشرح خطوة خطوة
+    if (!store.get(VIDEO_KEY)) openVideo();       // أول تشغيل: فيديو الشرح (ويُعاد من «الشرح»)
   }
 
   function logout() {
@@ -1656,6 +1672,25 @@ function startApp() {
     $('gNext').textContent = slide === slides.length - 1 ? 'فهمت، ابدأ' : 'التالي';
   }
   function closeGuide() { store.set(GUIDE_KEY, '1'); mode('form'); }
+  /* ---------- فيديو الشرح: أول فتح للتطبيق، ومن زر «شاهد فيديو الشرح» في «الشرح» ---------- */
+  var VIDEO_KEY = 'vfg_video_seen', VIDEO_URL = 'https://intodilekce-maker.github.io/visafg/video.mp4';
+  function openVideo() {
+    var v = $('vid');
+    if (!v.getAttribute('src')) v.src = VIDEO_URL;
+    $('vidModal').hidden = false;
+    try { v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  function closeVideo() {
+    var v = $('vid');
+    try { v.pause(); } catch (e) {}
+    $('vidModal').hidden = true;
+    store.set(VIDEO_KEY, '1');
+    store.set(GUIDE_KEY, '1');
+  }
+  $('vidSkip').onclick = closeVideo;
+  $('vidDone').onclick = closeVideo;
+  $('vid').addEventListener('ended', function () { $('vidDone').textContent = 'ابدأ الآن'; });
+  $('guideVideo').onclick = openVideo;
   function openGuide() { showSlide(0); mode('guide'); }
   $('gNext').onclick = function () { if (slide === slides.length - 1) closeGuide(); else showSlide(slide + 1); };
   $('gPrev').onclick = function () { showSlide(slide - 1); };
