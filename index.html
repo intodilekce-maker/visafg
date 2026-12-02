@@ -1290,7 +1290,8 @@ function startApp() {
       headers.forEach(function (hd, c) {
         if (HIDDEN.indexOf(hd) >= 0 || row[c] === '' || row[c] == null) return;
         var dt = document.createElement('dt'); dt.textContent = hd;
-        var dd = document.createElement('dd'); dd.textContent = row[c];
+        var dd = document.createElement('dd');
+        dd.textContent = hd === 'نوع الفيزا' && LISTS.visaNames && LISTS.visaNames[row[c]] ? LISTS.visaNames[row[c]] : row[c];
         dl.appendChild(dt); dl.appendChild(dd);
       });
       card.appendChild(dl);
@@ -1613,7 +1614,11 @@ function startApp() {
   $('office').addEventListener('change', syncCity);
   window.syncCityLater = syncCity;
   syncCity();
-  options($('visa_type'), LISTS.visas);     // الأول هو الافتراضي (ترتيب ورقة «أنواع الفيزا»)
+  options($('visa_type'), LISTS.visas);
+  Array.prototype.forEach.call($('visa_type').options, function (o) {   // الاسم بالعربية، والقيمة كما في الموقع
+    if (LISTS.visaNames && LISTS.visaNames[o.value]) o.textContent = LISTS.visaNames[o.value];
+  });
+  $('visa_type').classList.remove('ltr');     // الأول هو الافتراضي (ترتيب ورقة «أنواع الفيزا»)
   var dl = document.createElement('datalist');
   dl.id = 'cities';
   LISTS.cities.forEach(function (c) { dl.appendChild(new Option(c, c)); });
