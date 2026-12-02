@@ -1707,7 +1707,7 @@ function startApp() {
   }
   function closeGuide() { store.set(GUIDE_KEY, '1'); mode('form'); }
   /* ---------- فيديو الشرح: أول فتح للتطبيق، ومن زر «شاهد فيديو الشرح» في «الشرح» ---------- */
-  var VIDEO_KEY = 'vfg_video_seen', VIDEO_URL = 'https://intodilekce-maker.github.io/visafg/video.mp4';
+  var VIDEO_KEY = 'vfg_video_seen', VIDEO_URL = 'https://intodilekce-maker.github.io/visafg/video.mp4?v=3';   // زِد الرقم عند تغيير الفيديو
   function openVideo() {
     var v = $('vid');
     if (!v.getAttribute('src')) v.src = VIDEO_URL;
