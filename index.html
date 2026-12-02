@@ -232,6 +232,10 @@
   .vbox video { display:block; width:100%; max-height:66vh; border-radius:14px; background:#000; }
   .vbox .main { margin-top:12px; }
   .g-video { width:100%; margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .pill.info { color:var(--main); background:#0c2a33; }
+  .changes { background:#0c2a33; border:1px solid #1f5f68; color:var(--ink); }
+  .changes .ch { padding:4px 0; }
+  .changes button { margin-top:8px; min-height:38px; width:100%; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -284,6 +288,7 @@
     </div>
     <div class="box bad" id="paused" hidden></div>
     <div class="box warn" id="notice" hidden></div>
+    <div class="box changes" id="changes" hidden></div>
     <div class="box ok" id="done" hidden></div>
     <div class="box bad" id="topErr" hidden></div>
 
@@ -1332,8 +1337,8 @@ function startApp() {
         head.className = 'head';
         var h = document.createElement('h2'); h.textContent = it.name + ' · ' + it.passport;
         var st = document.createElement('span');
-        st.className = 'pill ' + (/ملغ|مرفوض/.test(it.status) ? 'bad' : it.status === 'جديد' ? 'warn' : 'ok');
-        st.textContent = it.status;
+        st.className = 'pill ' + (/ملغ|مرفوض/.test(it.status) ? 'bad' : it.status === 'جديد' ? 'warn' : it.status === 'مُصدَّر' ? 'info' : 'ok');
+        st.textContent = statusLabel(it.status);
         head.appendChild(h); head.appendChild(st);
         card.appendChild(head);
         var m = document.createElement('div');
@@ -1565,6 +1570,7 @@ function startApp() {
     fill(draft);
     checkLimit();
     if (!store.get(VIDEO_KEY)) openVideo();       // أول تشغيل: فيديو الشرح (ويُعاد من «الشرح»)
+    checkChanges(name);
   }
 
   function logout() {
@@ -1670,6 +1676,34 @@ function startApp() {
     $('gPrev').hidden = !slide;                       // الخطوة الأولى: «التالي» بعرض السطر كله
     $('gNext').style.gridColumn = slide ? '' : '1 / -1';
     $('gNext').textContent = slide === slides.length - 1 ? 'فهمت، ابدأ' : 'التالي';
+  }
+  /* ---------- إشعار داخل التطبيق: ما تغيّرت حالته منذ آخر فتح (تم الرفع، تم الحجز، أُلغي) ---------- */
+  var STATUS_LABELS = { 'مُصدَّر': 'تم الرفع، بانتظار الحجز' };
+  function statusLabel(s) { return STATUS_LABELS[s] || s; }
+  function checkChanges(name) {
+    var key = 'vfg_status_' + name;
+    call('apiMyRequests', token).then(function (res) {
+      if (!res || !res.ok) return;
+      var prev = null, now = {}, lines = [];
+      try { prev = JSON.parse(store.get(key) || 'null'); } catch (e) { prev = null; }
+      res.items.forEach(function (it) {
+        var id = it.passport + '|' + it.at;
+        now[id] = it.status;
+        if (!prev || (prev[id] || 'جديد') === it.status) return;      // أول مرة: نحفظ فقط بلا إشعار؛ طلب لم نره بعد = «جديد»
+        if (it.status === 'مُصدَّر') lines.push('✓ تم رفع طلب ' + it.name + ' (' + it.passport + ') — بانتظار الحجز');
+        else if (it.status === 'تم الحجز') lines.push('🎉 تم حجز موعد ' + it.name + ' (' + it.passport + ')');
+        else if (/ملغ|مرفوض/.test(it.status)) lines.push('طلب ' + it.name + ' (' + it.passport + ') صار «' + it.status + '»');
+      });
+      store.set(key, JSON.stringify(now));
+      var box = $('changes');
+      if (!lines.length) { box.hidden = true; return; }
+      box.innerHTML = '';
+      lines.forEach(function (l) { var d = document.createElement('div'); d.className = 'ch'; d.textContent = l; box.appendChild(d); });
+      var ok = document.createElement('button'); ok.className = 'small'; ok.textContent = 'حسناً';
+      ok.onclick = function () { box.hidden = true; };
+      box.appendChild(ok);
+      box.hidden = false;
+    });
   }
   function closeGuide() { store.set(GUIDE_KEY, '1'); mode('form'); }
   /* ---------- فيديو الشرح: أول فتح للتطبيق، ومن زر «شاهد فيديو الشرح» في «الشرح» ---------- */
