@@ -61,7 +61,7 @@
   .pill { display:inline-block; border-radius:999px; padding:2px 11px; font-size:13px; font-weight:600; white-space:nowrap; }
   .pill.ok { color:var(--ok); background:var(--ok-bg); } .pill.bad { color:var(--bad); background:var(--bad-bg); }
   .pill.warn { color:var(--warn); background:var(--warn-bg); }
-  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(0,1fr)); gap:6px; text-align:center; }
   .stats .booked { border-color:#1d4a31; background:var(--ok-bg); }
   .stats .booked b { color:var(--ok); }
   .stats div { background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:10px 4px; }
@@ -1415,6 +1415,15 @@ function startApp() {
     $('sPeople').textContent = s.total.people;
     $('sFiles').textContent = s.total.files;
     $('sBooked').textContent = s.booked || 0;
+    if (s.shown) {                           // العدادات التي تختار الإدارة إظهارها
+      var any = false;
+      [['sReq', 'requests'], ['sPeople', 'people'], ['sFiles', 'files'], ['sBooked', 'booked']].forEach(function (x) {
+        var on = s.shown[x[1]] !== false;
+        $(x[0]).parentNode.hidden = !on;
+        any = any || on;
+      });
+      $('sReq').closest('.card').hidden = !any;
+    }
   }
 
   /** حالة التطبيق من «الإعدادات»: متوقف (لا إرسال، مع رسالتك) وإشعار للمكاتب. */
