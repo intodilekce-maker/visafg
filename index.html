@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070d18">
+<meta name="theme-color" content="#08101e">
 <title>طلبات VisaFG</title>
 <style>
   /* هوية VisaFG Monitor: كحلي داكن مع فيروزي (نفس ألوان THEMES["dark"] في البرنامج المكتبي) */
@@ -146,6 +146,69 @@
   .boot .main { max-width:260px; }
   .spin { width:34px; height:34px; margin:0 auto 14px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--main); animation:spin .8s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ===== التصميم الجديد (1.1): كحلي أعمق، بطاقات ناعمة، لمسات كبيرة ===== */
+  :root { --bg:#0b1424; --panel:#08101e; --card:#111d33; --card2:#16243e; --line:#1d3150; --soft:#8a9ab3; }
+  body { font-size:16px; }
+  .top { background:rgba(8,16,30,.94); }
+  .top .in { padding:10px 16px; }
+  .logo, .g-logo { background:url(data:image/png;base64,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) center/cover no-repeat; color:transparent; font-size:0; }
+  .logo { width:36px; height:36px; border-radius:10px; }
+  .card { border-radius:18px; padding:18px; border-color:#1a2c49; }
+  input, select, textarea { min-height:50px; border-radius:12px; background:#0e1a2f; border-color:#22385a; }
+  button { border-radius:14px; }
+  button.main { min-height:54px; font-size:17px; }
+  button.alt { border-color:#1f4f5a; color:#9fe7dc; }
+  label { font-size:13px; color:#9aa9c0; }
+  /* الدخول */
+  .login-hero { text-align:center; margin:34px 0 8px; }
+  .g-logo { width:84px; height:84px; border-radius:24px; margin:0 auto 14px; }
+  .login-hero h1 { margin:0; font-size:22px; }
+  .login-hero p { margin:4px 0 0; color:var(--soft); font-size:14px; }
+  .field { position:relative; }
+  .field svg { position:absolute; top:50%; inset-inline-start:14px; width:20px; height:20px; transform:translateY(-50%); color:#5f7393; pointer-events:none; }
+  .field input { padding-inline-start:44px; }
+  /* العدادات: شارات في سطر */
+  .statsbar { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 4px; }
+  .statsbar .stats { display:contents; }
+  .statsbar .stats div { display:flex; align-items:center; gap:7px; padding:6px 12px; border-radius:999px; background:var(--card); border:1px solid var(--line); }
+  .statsbar .stats b { display:inline; font-size:15px; line-height:1; }
+  .statsbar .stats span { font-size:12px; }
+  .statsbar .stats .booked { background:#0d2a1b; border-color:#1d4a31; }
+  /* شريط الخطوات */
+  .steps { display:block; margin:14px 0 10px; }
+  .st-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .st-head b { font-size:18px; }
+  .st-head span { color:var(--soft); font-size:13px; }
+  .st-bars { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .st-bars i { display:block; height:6px; border-radius:6px; background:var(--line); cursor:pointer; transition:background .2s; }
+  .st-bars i.on, .st-bars i.ok { background:var(--main); }
+  .steps span { background:none; border:0; padding:0; min-height:0; border-radius:0; font-weight:400; }
+  .statsbar { gap:6px; }
+  .statsbar .stats div { padding:5px 9px; gap:5px; }
+  .statsbar .stats span { font-size:11px; }
+  .st-names { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px; font-size:12px; color:var(--soft); text-align:center; }
+  /* تصوير الجواز */
+  .scanbox { width:100%; min-height:0; display:block; text-align:center; padding:22px 12px 18px; border:2px dashed var(--main);
+             border-radius:20px; background:#0c2230; color:var(--ink); }
+  .scanbox svg { width:34px; height:34px; color:var(--main); }
+  .scanbox b { display:block; font-size:19px; margin-top:6px; }
+  .scanbox small { display:block; color:var(--soft); font-size:13px; margin-top:2px; font-weight:400; }
+  .bigscan { gap:10px; }
+  .auto-sum { border-radius:14px; padding:10px 12px; }
+  /* المدينة: أزرار */
+  .citygrid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .citygrid button { min-height:50px; font-size:15px; background:#0e1a2f; border-color:#22385a; }
+  .citygrid button.on { background:var(--main); border-color:var(--main); color:var(--main-ink); }
+  .citygrid button.wide { grid-column:1 / -1; }
+  .citygrid.bad button { border-color:var(--bad); }
+  /* الشريط السفلي والمراجعة والشرح */
+  .bar { background:rgba(8,16,30,.96); }
+  .review .card { border-radius:16px; }
+  .review dl { gap:8px 14px; }
+  .slide { border-radius:20px; }
+  .g-icon { background:#0c2230; color:var(--main); border:1.5px solid #1f5f58; }
+  .pill { padding:3px 12px; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -162,12 +225,18 @@
 
   <!-- تسجيل الدخول -->
   <section id="login" hidden>
+    <div class="login-hero">
+      <div class="g-logo"></div>
+      <h1>طلبات VisaFG</h1>
+      <p>ارفع طلب الحجز في دقيقة</p>
+    </div>
     <div class="card login-card">
-      <h2>تسجيل الدخول</h2>
-      <label for="lu">اسم المستخدم</label>
-      <input id="lu" dir="auto" autocomplete="username" autocapitalize="none">
+      <label for="lu">اسم المكتب</label>
+      <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>
+      <input id="lu" dir="auto" autocomplete="username" autocapitalize="none" placeholder="اسم المستخدم"></div>
       <label for="lp">كلمة السر</label>
-      <input id="lp" class="ltr" type="password" autocomplete="current-password">
+      <div class="field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <input id="lp" class="ltr" type="password" autocomplete="current-password"></div>
       <div class="err" id="lerr"></div>
       <p><button class="main" id="lbtn">دخول</button></p>
     </div>
@@ -176,8 +245,8 @@
 
   <!-- الاستمارة -->
   <section id="app" hidden>
-    <div class="card">
-      <div class="head"><h2>عدّاداتك</h2><span id="hello" hidden></span></div>
+    <div class="statsbar">
+      <span id="hello" hidden></span>
       <div class="stats">
         <div><b id="sReq">0</b><span>الطلبات</span></div>
         <div><b id="sPeople">0</b><span>الأشخاص</span></div>
@@ -196,19 +265,17 @@
     <div class="box bad" id="topErr" hidden></div>
 
     <div class="steps" id="steps">
-      <button data-go="1">١ الجوازات</button>
-      <button data-go="2">٢ الحجز</button>
-      <button data-go="3">٣ الدعوة</button>
-      <span>٤ المراجعة</span>
+      <div class="st-head"><b>طلب جديد</b><span id="stepNum">1 من 3</span></div>
+      <div class="st-bars"><i data-go="1"></i><i data-go="2"></i><i data-go="3"></i></div>
+      <div class="st-names"><span>الجواز</span><span>الحجز</span><span>الدعوة</span></div>
     </div>
 
     <div data-step="1">
     <div class="card" id="multiCard">
-      <h2>ابدأ بالجواز</h2>
       <p class="muted note">صوّر صفحة جواز صاحب الطلب فتُملأ بياناته وحدها. للعائلة اختر صور كل الجوازات معاً (حتى <span data-max></span>): الأول لصاحب الطلب.</p>
       <div class="bigscan">
-        <button class="main" id="bigScan">📷 صوّر جواز صاحب الطلب</button>
-        <button class="alt" id="multiPick">🖼 اختر صور الجوازات من الهاتف</button>
+        <button class="scanbox" id="bigScan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h2l2-3h6l2 3h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><b>صوّر جواز صاحب الطلب</b><small>تُملأ البيانات وحدها</small></button>
+        <button class="alt" id="multiPick">اختر صور الجوازات من الهاتف</button>
       </div>
       <input id="multiIn" type="file" accept="image/*,application/pdf" multiple hidden>
       <div class="muted note" id="multiNote" style="white-space:pre-line"></div>
@@ -222,9 +289,11 @@
     <div class="card">
       <h2>بيانات الحجز</h2>
       <div class="two">
-        <div><label for="office">المدينة</label><select id="office"></select><div class="err" data-for="office"></div></div>
-        <div><label for="visa_type">نوع الفيزا</label><select id="visa_type" class="ltr"></select><div class="err" data-for="visa_type"></div></div>
       </div>
+      <label>المدينة</label>
+      <div class="citygrid" id="cityGrid"></div>
+      <select id="office" hidden></select><div class="err" data-for="office"></div>
+      <label for="visa_type">نوع الفيزا</label><select id="visa_type" class="ltr"></select><div class="err" data-for="visa_type"></div>
       <label for="phone">رقم الهاتف (صاحب الطلب)</label>
       <input id="phone" class="ltr" inputmode="tel" placeholder="0944123456">
       <div class="err" data-for="phone"></div>
@@ -374,7 +443,7 @@
 <script>
 var API_URL = "https://visafg.visafg-req.workers.dev/";
 var LISTS = null, HEADERS = null;   // تأتي من الخادم عند الفتح (apiBoot)
-var APP_VERSION = '1.0.0';
+var APP_VERSION = '1.1.0';
 var APP_URL = '';
 </script>
 <script>
@@ -1012,6 +1081,7 @@ function startApp() {
     (fresh ? [{ marital: LISTS.marital[0], issue_place: last.issue_place || '' }] : b.people).forEach(function (p) { addPerson(p, true); });
     invite = { pdf: null, pages: [] };
     showInvite();
+    if (window.syncCityLater) window.syncCityLater();
   }
 
   function refresh() {
@@ -1035,6 +1105,7 @@ function startApp() {
       var k = Number(b.dataset.go);
       b.className = k === step ? 'on' : k < step ? 'ok' : '';
     });
+    $('stepNum').textContent = step + ' من 3';
     $('prevStep').hidden = step === 1;
     $('stepBtns').className = step === 1 ? 'solo' : '';
     labelNext();
@@ -1095,6 +1166,7 @@ function startApp() {
   /** الأخطاء بترتيبها في الصفحة من الأعلى إلى الأسفل: الانتقال إلى أولها مع المؤشر فيه، و«الخطأ التالي» إلى الأقرب بعده. */
   var errorSpots = [];
   function errorSpot(e) {                   // الخانة نفسها إن وُجدت، وإلا مكان رسالة الخطأ
+    if (e.key === 'office') return $('cityGrid');      // القائمة مخفية: الأزرار مكانها
     return $(e.key.replace('.', '_')) || document.querySelector('.err[data-for="' + e.key + '"]');
   }
   function goToError(el) {
@@ -1148,6 +1220,7 @@ function startApp() {
       var el = errorSpot(e);
       if (el && !errorSpots.some(function (s) { return s.el === el; })) errorSpots.push({ el: el, slot: slot });
     });
+    if (window.syncCityLater) window.syncCityLater();
     errorSpots.sort(function (a, b) {               // ترتيب الصفحة، لا ترتيب الفحص
       return a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
     });
@@ -1422,7 +1495,7 @@ function startApp() {
         $(x[0]).parentNode.hidden = !on;
         any = any || on;
       });
-      $('sReq').closest('.card').hidden = !any;
+      $('sReq').closest('.statsbar').hidden = !any;
     }
   }
 
@@ -1503,6 +1576,27 @@ function startApp() {
 
   /* ---------- البداية ---------- */
   options($('office'), LISTS.offices, 'اختر');
+  /** المدينة أزرار كبيرة تُلمس، والقائمة المخفية تبقى مصدر القيمة (التحقق والمسودة كما هما). */
+  function syncCity() {
+    Array.prototype.forEach.call($('cityGrid').children, function (b) { b.className = (b.dataset.v === $('office').value ? 'on' : '') + (b.dataset.wide ? ' wide' : ''); });
+    $('cityGrid').classList.toggle('bad', $('office').classList.contains('bad'));
+  }
+  LISTS.offices.forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = c;
+    b.dataset.v = c;
+    if (/أو/.test(c)) b.dataset.wide = '1';
+    b.onclick = function () {
+      $('office').value = c;
+      $('office').dispatchEvent(new Event('change', { bubbles: true }));
+      syncCity();
+    };
+    $('cityGrid').appendChild(b);
+  });
+  $('office').addEventListener('change', syncCity);
+  window.syncCityLater = syncCity;
+  syncCity();
   options($('visa_type'), LISTS.visas);     // الأول هو الافتراضي (ترتيب ورقة «أنواع الفيزا»)
   var dl = document.createElement('datalist');
   dl.id = 'cities';
