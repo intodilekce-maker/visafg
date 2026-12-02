@@ -254,8 +254,8 @@
   <section id="login" hidden>
     <div class="login-hero">
       <div class="g-logo"></div>
-      <h1>طلبات VisaFG</h1>
-      <p>ارفع طلب الحجز في دقيقة</p>
+      <h1 id="tTitle">طلبات VisaFG</h1>
+      <p id="tTagline">ارفع طلب الحجز في دقيقة</p>
     </div>
     <div class="card login-card">
       <label for="lu">اسم المكتب</label>
@@ -288,6 +288,7 @@
     </div>
     <div class="box bad" id="paused" hidden></div>
     <div class="box warn" id="notice" hidden></div>
+    <div class="box warn" id="message" hidden></div>
     <div class="box changes" id="changes" hidden></div>
     <div class="box ok" id="done" hidden></div>
     <div class="box bad" id="topErr" hidden></div>
@@ -456,6 +457,14 @@
   </div>
 </div>
 
+<div class="modal" id="forceModal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+    <h2 id="fTitle">يلزم تحديث التطبيق</h2>
+    <p>نُشر إصدار جديد. حدّث للمتابعة؛ ما كتبته محفوظ، ما عدا ملف الدعوة.</p>
+    <button class="main" id="forceBtn">تحديث الآن</button>
+  </div>
+</div>
+
 <div class="modal" id="vidModal" hidden>
   <div class="vbox" role="dialog" aria-modal="true" aria-label="فيديو شرح التطبيق">
     <div class="vhead"><b>شرح التطبيق</b><button class="small ghost" id="vidSkip">تخطّي</button></div>
@@ -480,7 +489,7 @@
 <script>
 var API_URL = "https://visafg.visafg-req.workers.dev/";
 var LISTS = null, HEADERS = null;   // تأتي من الخادم عند الفتح (apiBoot)
-var APP_VERSION = '1.1.0';
+var APP_VERSION = '1.2.0';
 var APP_URL = '';
 </script>
 <script>
@@ -1555,6 +1564,10 @@ function startApp() {
     n.textContent = app.notice || '';
     n.hidden = !app.notice;
     appRunning = app.running;
+    $('message').textContent = app.message || '';
+    $('message').hidden = !app.message;
+    $('forceModal').hidden = !(app.force && app.version && app.version !== APP_VERSION);
+    applyApp(app);
     labelNext();
     if (app.maxPeople && app.maxPeople !== LISTS.maxPeople) {   // غيّرتَ عدد الأشخاص من الكمبيوتر: يُطبَّق فوراً
       LISTS.maxPeople = app.maxPeople;
@@ -1562,6 +1575,41 @@ function startApp() {
       refresh();
     }
     checkLimit();
+  }
+
+  /** ما تغيّره الإدارة يُطبَّق فوراً: المدن، الفيز، النصوص، الفيديو، قراءة الجواز. */
+  function applyApp(app) {
+    if (app.offices && app.offices.join('|') !== LISTS.offices.join('|')) { LISTS.offices = app.offices; buildCities(); }
+    if (app.visas && app.visas.join('|') !== LISTS.visas.join('|')) { LISTS.visas = app.visas; LISTS.defaultVisa = app.visas[0]; buildVisas(); }
+    if (app.mrz !== undefined && app.mrz !== LISTS.mrz) {
+      LISTS.mrz = app.mrz;
+      $('multiCard').hidden = !app.mrz;
+      document.querySelectorAll('[data-mrz]').forEach(function (e) { e.hidden = !app.mrz; });
+    }
+    if (app.video !== undefined) LISTS.video = app.video;
+    $('guideVideo').hidden = LISTS.video === false;
+    if (app.texts) applyTexts(app.texts);
+  }
+  function applyTexts(t) {
+    t = t || {};
+    [['tTitle', t.title], ['tTagline', t.tagline]].forEach(function (x) {
+      var el = $(x[0]);
+      if (el.dataset.def === undefined) el.dataset.def = el.textContent;
+      el.textContent = x[1] || el.dataset.def;
+    });
+    document.querySelectorAll('#slides .slide').forEach(function (s, i) {
+      var g = (t.guide || [])[i] || {}, key = (g.h || '') + '|' + (g.p || ''), head = s.querySelector('h2');
+      if ((s.dataset.key || '|') === key) return;
+      if (!s.defHtml) { s.defHtml = s.innerHTML; }
+      s.innerHTML = s.defHtml;
+      s.dataset.key = key;
+      head = s.querySelector('h2');
+      if (g.h) head.textContent = g.h;
+      if (g.p) {
+        s.querySelectorAll('p').forEach(function (p) { p.remove(); });
+        g.p.split('\n').forEach(function (line) { var p = document.createElement('p'); p.textContent = line; s.appendChild(p); });
+      }
+    });
   }
 
   function enter(name, stats, app) {
@@ -1577,7 +1625,7 @@ function startApp() {
     try { draft = JSON.parse(store.get(DRAFT_KEY) || 'null'); } catch (e) {}
     fill(draft);
     checkLimit();
-    if (!store.get(VIDEO_KEY)) openVideo();       // أول تشغيل: فيديو الشرح (ويُعاد من «الشرح»)
+    if (!store.get(VIDEO_KEY) && LISTS.video !== false) openVideo();       // أول تشغيل: فيديو الشرح (ويُعاد من «الشرح»)
     checkChanges(name);
   }
 
@@ -1622,12 +1670,16 @@ function startApp() {
   }
 
   /* ---------- البداية ---------- */
-  options($('office'), LISTS.offices, 'اختر');
   /** المدينة أزرار كبيرة تُلمس، والقائمة المخفية تبقى مصدر القيمة (التحقق والمسودة كما هما). */
   function syncCity() {
     Array.prototype.forEach.call($('cityGrid').children, function (b) { b.className = (b.dataset.v === $('office').value ? 'on' : '') + (b.dataset.wide ? ' wide' : ''); });
     $('cityGrid').classList.toggle('bad', $('office').classList.contains('bad'));
   }
+  function buildCities() {
+    var keep = $('office').value;
+    options($('office'), LISTS.offices, 'اختر');
+    $('office').value = LISTS.offices.indexOf(keep) >= 0 ? keep : '';
+    $('cityGrid').innerHTML = '';
   LISTS.offices.forEach(function (c) {
     var b = document.createElement('button');
     b.type = 'button';
@@ -1641,13 +1693,23 @@ function startApp() {
     };
     $('cityGrid').appendChild(b);
   });
+    syncCity();
+  }
+  buildCities();
   $('office').addEventListener('change', syncCity);
   window.syncCityLater = syncCity;
   syncCity();
-  options($('visa_type'), LISTS.visas);
+  function buildVisas() {
+    var keep = $('visa_type').value;
+    options($('visa_type'), LISTS.visas);
+    $('visa_type').value = LISTS.visas.indexOf(keep) >= 0 ? keep : LISTS.defaultVisa;
   Array.prototype.forEach.call($('visa_type').options, function (o) {   // الاسم بالعربية، والقيمة كما في الموقع
     if (LISTS.visaNames && LISTS.visaNames[o.value]) o.textContent = LISTS.visaNames[o.value];
   });
+  }
+  buildVisas();
+  applyTexts(LISTS.texts);
+  $('forceBtn').onclick = update;
   $('visa_type').classList.remove('ltr');     // الأول هو الافتراضي (ترتيب ورقة «أنواع الفيزا»)
   var dl = document.createElement('datalist');
   dl.id = 'cities';
