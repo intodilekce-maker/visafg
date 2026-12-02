@@ -129,6 +129,19 @@
   .ptext b { color:var(--ink); font-variant-numeric:tabular-nums; }
   .pcancel { width:100%; margin-top:16px; }
   #progress p { margin:10px 0 0; font-size:13px; }
+  /* الخطوات: الجوازات ← الحجز ← الدعوة ← المراجعة */
+  .steps { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:4px 0 14px; }
+  .steps button, .steps span { min-height:0; padding:9px 4px; border-radius:12px; font-size:13px; font-weight:700; text-align:center;
+          background:var(--card); border:1px solid var(--line); color:var(--soft); }
+  .steps .on { background:var(--main); border-color:var(--main); color:#04201c; }
+  .steps .ok { color:var(--main); border-color:#1f5f58; }
+  .bigscan { display:grid; gap:10px; margin-top:6px; }
+  .bigscan .main { font-size:18px; min-height:62px; }
+  .person.collapsed [data-f].auto { display:none; }
+  .auto-sum { width:100%; text-align:right; margin:8px 0 4px; background:#0d2a24; border:1px solid #1f5f58; color:var(--ink); }
+  .auto-sum b { color:var(--main); }
+  #stepBtns { display:grid; grid-template-columns:1fr 2fr; gap:8px; }
+  #stepBtns.solo { grid-template-columns:1fr; }
   .boot { text-align:center; padding:70px 10px; color:var(--soft); }
   .boot .main { max-width:260px; }
   .spin { width:34px; height:34px; margin:0 auto 14px; border-radius:50%; border:3px solid var(--line); border-top-color:var(--main); animation:spin .8s linear infinite; }
@@ -182,17 +195,30 @@
     <div class="box ok" id="done" hidden></div>
     <div class="box bad" id="topErr" hidden></div>
 
+    <div class="steps" id="steps">
+      <button data-go="1">١ الجوازات</button>
+      <button data-go="2">٢ الحجز</button>
+      <button data-go="3">٣ الدعوة</button>
+      <span>٤ المراجعة</span>
+    </div>
+
+    <div data-step="1">
     <div class="card" id="multiCard">
-      <h2>قراءة الجوازات</h2>
-      <p class="muted note">اختر صور الجوازات معاً (حتى <span data-max></span>): الأول لصاحب الطلب، والباقي مرافقون. تُملأ الخانات الفارغة فقط.</p>
-      <button class="alt" id="multiPick">تحميل صور الجوازات معاً</button>
+      <h2>ابدأ بالجواز</h2>
+      <p class="muted note">صوّر صفحة جواز صاحب الطلب فتُملأ بياناته وحدها. للعائلة اختر صور كل الجوازات معاً (حتى <span data-max></span>): الأول لصاحب الطلب.</p>
+      <div class="bigscan">
+        <button class="main" id="bigScan">📷 صوّر جواز صاحب الطلب</button>
+        <button class="alt" id="multiPick">🖼 اختر صور الجوازات من الهاتف</button>
+      </div>
       <input id="multiIn" type="file" accept="image/*,application/pdf" multiple hidden>
       <div class="muted note" id="multiNote" style="white-space:pre-line"></div>
     </div>
     <div id="people"></div>
     <div class="err" data-for="people"></div>
     <button id="add" class="alt">+ إضافة شخص (زوجة، ابن…)</button>
+    </div>
 
+    <div data-step="2" hidden>
     <div class="card">
       <h2>بيانات الحجز</h2>
       <div class="two">
@@ -209,7 +235,9 @@
       <button class="small" id="checkNums">التحقق من الأرقام</button>
       <div id="numsForm"></div>
     </div>
+    </div>
 
+    <div data-step="3" hidden>
     <div class="card">
       <h2>ملف الدعوة</h2>
       <div class="row2">
@@ -222,6 +250,7 @@
       <div class="muted note" id="fileInfo">لم يُرفق ملف بعد. يمكن تصوير عدة صفحات فتُجمع في ملف PDF واحد.</div>
       <button class="small del" id="clearInvite" hidden>إزالة الملف</button>
       <div class="err" data-for="file"></div>
+    </div>
     </div>
 
     <button class="logout-big" id="logout2">تسجيل الخروج</button>
@@ -252,7 +281,7 @@
       <div class="slide card">
         <div class="g-icon">1</div>
         <h2>صاحب الطلب</h2>
-        <p data-mrz>اضغط <b>«تصوير الجواز»</b> أو <b>«تحميل صورة الجواز»</b>: يُملأ الرقم والاسم والكنية والجنس والتواريخ وحدها.</p>
+        <p data-mrz>الخطوة ١: اضغط الزر الكبير <b>«📷 صوّر جواز صاحب الطلب»</b>: يُملأ الرقم والاسم والكنية والجنس والتواريخ وحدها، وتُطوى فلا يبقى أمامك إلا ما تكتبه.</p>
         <p>أكمل الباقي <b>بالإنجليزية</b> كما في الجواز. والتاريخ مثل 30/11/1990.</p>
       </div>
       <div class="slide card">
@@ -263,18 +292,18 @@
       <div class="slide card">
         <div class="g-icon">3</div>
         <h2>بيانات الحجز</h2>
-        <p>اختر <b>المدينة</b> و<b>نوع الفيزا</b>، واكتب رقم الهاتف (مثل 0944123456).</p>
+        <p>الخطوة ٢: <b>المدينة</b> و<b>نوع الفيزا</b> تأتيان بآخر اختيار لك، واكتب رقم الهاتف (مثل 0944123456).</p>
         <p>أضف <b>أرقاماً احتياطية</b>: أكثر من رقم يزيد فرصة الحجز.</p>
       </div>
       <div class="slide card">
         <div class="g-icon">4</div>
         <h2>ملف الدعوة</h2>
-        <p>اضغط <b>«تصوير الدعوة»</b> لكل صفحة، فتُجمع في ملف واحد. أو <b>«اختيار ملف»</b> إن كانت محفوظة.</p>
+        <p>الخطوة ٣: اضغط <b>«تصوير الدعوة»</b> لكل صفحة، فتُجمع في ملف واحد. أو <b>«اختيار ملف»</b> إن كانت محفوظة.</p>
       </div>
       <div class="slide card">
         <div class="g-icon">5</div>
         <h2>راجِع ثم أرسِل</h2>
-        <p>اضغط <b>«إرسال الطلب»</b>: تظهر المراجعة أولاً (والخطأ بالأحمر لتصحّحه). تأكد من البيانات واضغط <b>«تأكيد الإرسال»</b>.</p>
+        <p>بين الخطوات زر <b>«التالي»</b>، وفي الأخيرة <b>«مراجعة وإرسال»</b>: تظهر المراجعة أولاً (والخطأ بالأحمر لتصحّحه). تأكد من البيانات واضغط <b>«تأكيد الإرسال»</b>.</p>
         <p class="muted">يظهر شريط التقدّم مع زر «إلغاء» إن أردت التراجع قبل أن يُحفظ الطلب.</p>
         <p class="muted">ما تكتبه يُحفظ في الهاتف حتى ترسله، فلا يضيع إن أغلقت التطبيق.</p>
       </div>
@@ -308,7 +337,10 @@
   <div class="in">
     <div class="err-nav" id="errNav" hidden><span id="errNavText"></span><button class="small" id="errNavBtn">الخطأ التالي</button></div>
     <div class="count" id="count"></div>
-    <button class="main" id="next">إرسال الطلب</button>
+    <div id="stepBtns">
+      <button id="prevStep">رجوع</button>
+      <button class="main" id="next">التالي</button>
+    </div>
     <div class="row2" id="reviewBtns" hidden>
       <button id="back">تعديل</button>
       <button class="main" id="send">تأكيد الإرسال</button>
@@ -650,6 +682,8 @@ function startApp() {
       var same = old.toUpperCase() === shown.toUpperCase() || (/_date$/.test(k) && textToIso(old) === v);
       if (old && !same) { different.push(FIELD_NAMES[k] + ': كتبتَ «' + old + '» وفي الجواز «' + shown + '»'); return; }
       if (!old) { el.value = shown; el.classList.remove('bad'); }
+      var abox = el.closest('[data-f]');
+      if (abox) abox.classList.add('auto');        // يُطوى بعد القراءة (يظهر بزر «تعديل»)
       filled.push(FIELD_NAMES[k]);
     });
     return { filled: filled, different: different };
@@ -677,6 +711,7 @@ function startApp() {
       lines.push('أكمل باليد: الأب، الأم، مكان الميلاد، مكان وتاريخ الإصدار.');
       var rep = readReport(lines, got.different.length || res.warnings.length);
       note.className = rep.cls; note.textContent = rep.text;
+      collapseRead(i);
     });
   }
 
@@ -707,6 +742,7 @@ function startApp() {
           idx = peopleCount - 1;
         }
         var got = fillFromPassport(idx, f);
+        collapseRead(idx);
         var head = (idx === 0 ? 'صاحب الطلب' : 'الشخص ' + (idx + 1)) + ' (' + r.file + '): ';
         var line = head + '✔ ' + (got.filled.join('، ') || 'لا شيء جديد');
         if (got.different.length) { warn = true; line += '\n  لم أغيّر ما كتبته: ' + got.different.join('؛ '); }
@@ -764,7 +800,7 @@ function startApp() {
     up.textContent = 'تحميل صورة الجواز';
     up.onclick = function () { readPassport(i, 'mrzPick'); };
     scans.appendChild(scan); scans.appendChild(up);
-    scans.hidden = !LISTS.mrz;                       // «قراءة الجواز: لا» في الإعدادات
+    scans.hidden = !LISTS.mrz || i === 0;            // صاحب الطلب: الزر الكبير أعلى الخطوة
     card.appendChild(scans);
     var note = document.createElement('div');
     note.id = 'mrzNote' + i;
@@ -775,6 +811,7 @@ function startApp() {
     PERSON.forEach(function (f) {
       if (f[0] === 'relation' && i === 0) return;
       var box = document.createElement('div');
+      box.dataset.f = f[0];
       if (f[0] === 'notes' || (f[0] === 'passport' && i === 0)) box.className = 'full';
       var id = 'p' + i + '_' + f[0];
       var lab = document.createElement('label');
@@ -967,7 +1004,12 @@ function startApp() {
     $('numsForm').innerHTML = '';
     $('people').innerHTML = '';
     peopleCount = 0;
-    (b.people && b.people.length ? b.people : [{ marital: LISTS.marital[0] }]).forEach(function (p) { addPerson(p, true); });
+    var fresh = !b.people || !b.people.length, last = fresh ? lastChoice() : {};
+    if (fresh) {                             // طلب جديد: آخر مدينة ونوع فيزا ومكان إصدار استعملها المكتب
+      if (last.office && LISTS.offices.indexOf(last.office) >= 0) $('office').value = last.office;
+      if (last.visa_type && LISTS.visas.indexOf(last.visa_type) >= 0) $('visa_type').value = last.visa_type;
+    }
+    (fresh ? [{ marital: LISTS.marital[0], issue_place: last.issue_place || '' }] : b.people).forEach(function (p) { addPerson(p, true); });
     invite = { pdf: null, pages: [] };
     showInvite();
   }
@@ -976,6 +1018,72 @@ function startApp() {
     $('add').hidden = peopleCount >= LISTS.maxPeople;
     var has = invite.pdf ? 'مرفق (PDF)' : invite.pages.length ? 'مرفق (' + invite.pages.length + ' صفحات)' : 'غير مرفق';
     $('count').textContent = 'الأشخاص: ' + peopleCount + ' من ' + LISTS.maxPeople + ' · ملف الدعوة: ' + has;
+  }
+
+  /* ---------- الخطوات: ١ الجوازات ← ٢ الحجز ← ٣ الدعوة ← ٤ المراجعة ---------- */
+  var step = 1, appRunning = true;
+  function stepOf(key) { return /^(p\d|people)/.test(key) ? 1 : /^(office|visa_type|phone|backups)/.test(key) ? 2 : 3; }
+  function labelNext() {
+    var b = $('next');
+    b.disabled = !appRunning;
+    b.textContent = !appRunning ? 'الإرسال متوقف حالياً' : step < 3 ? 'التالي' : 'مراجعة وإرسال';
+  }
+  function goStep(n, quiet) {
+    step = Math.max(1, Math.min(3, n));
+    document.querySelectorAll('[data-step]').forEach(function (e) { e.hidden = Number(e.dataset.step) !== step; });
+    document.querySelectorAll('#steps [data-go]').forEach(function (b) {
+      var k = Number(b.dataset.go);
+      b.className = k === step ? 'on' : k < step ? 'ok' : '';
+    });
+    $('prevStep').hidden = step === 1;
+    $('stepBtns').className = step === 1 ? 'solo' : '';
+    labelNext();
+    if (!quiet) { $('topErr').hidden = true; $('errNav').hidden = true; }
+    window.scrollTo(0, 0);
+  }
+  /** «التالي»: تُفحص الخطوة الحالية فقط؛ إن صحّت انتقل، وإلا انتقل إلى أول خطأ فيها. الأخيرة تفتح المراجعة. */
+  function nextStep() {
+    $('done').hidden = true;
+    if (step >= 3) return openReview();
+    var errs = validateBooking(collect(), today(), LISTS).errors.filter(function (e) { return stepOf(e.key) === step; });
+    showErrors(errs);
+    if (!errs.length) goStep(step + 1);
+  }
+
+  /** آخر اختيار للمكتب: المدينة ونوع الفيزا ومكان إصدار الجواز تُملأ في الطلب الجديد تلقائياً. */
+  var LAST_KEY = 'vfg_last';
+  function rememberLast(d) {
+    if (!d) return;
+    var p0 = (d.people && d.people[0]) || {};
+    store.set(LAST_KEY, JSON.stringify({ office: d.office || '', visa_type: d.visa_type || '', issue_place: p0.issue_place || '' }));
+  }
+  function lastChoice() { try { return JSON.parse(store.get(LAST_KEY) || '{}') || {}; } catch (e) { return {}; } }
+
+  /** بعد قراءة الجواز: الخانات المقروءة تُطوى تحت سطر واحد، فلا يظهر إلا ما يجب أن يكتبه الموظف. */
+  function collapseRead(i) {
+    var inp = $('p' + i + '_passport');
+    var card = inp && inp.closest('.person');
+    if (!card || !card.querySelector('[data-f].auto')) return;
+    var sum = $('sum' + i);
+    if (!sum) {
+      sum = document.createElement('button');
+      sum.id = 'sum' + i;
+      sum.className = 'small auto-sum';
+      sum.onclick = function () { card.classList.toggle('collapsed'); collapseText(i); };
+      card.querySelector('.two').before(sum);
+    }
+    card.classList.add('collapsed');
+    collapseText(i);
+  }
+  function collapseText(i) {
+    var sum = $('sum' + i), card = $('p' + i + '_passport').closest('.person');
+    var name = ($('p' + i + '_first').value + ' ' + $('p' + i + '_last').value).trim();
+    sum.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = '✓ ';
+    sum.appendChild(b);
+    sum.appendChild(document.createTextNode(card.classList.contains('collapsed')
+      ? 'قُرئ من الجواز: ' + name + ' · ' + $('p' + i + '_passport').value + ' — اضغط للتعديل'
+      : 'إخفاء البيانات المقروءة من الجواز'));
   }
 
   /* ---------- الأخطاء ---------- */
@@ -1024,6 +1132,11 @@ function startApp() {
     $('errNav').hidden = false;
   }
   function showErrors(list) {
+    list.forEach(function (e) {                 // خطأ في خانة مطويّة: تُفتح بطاقتها
+      var m = /^p(\d+)\./.exec(e.key), inp = m && $('p' + m[1] + '_passport');
+      var card = inp && inp.closest('.person');
+      if (card) card.classList.remove('collapsed');
+    });
     document.querySelectorAll('.err[data-for]').forEach(function (e) { e.textContent = ''; });
     document.querySelectorAll('input.bad, select.bad, textarea.bad').forEach(function (e) { e.classList.remove('bad'); });
     errorSpots = [];
@@ -1069,7 +1182,8 @@ function startApp() {
     $('guide').hidden = which !== 'guide';
     if (which !== 'form') $('errNav').hidden = true;
     $('bar').hidden = which === 'list' || which === 'guide';
-    $('next').hidden = which !== 'form';
+    $('stepBtns').hidden = which !== 'form';
+    if (which === 'form') goStep(step, true);
     $('reviewBtns').hidden = which !== 'review';
     window.scrollTo(0, 0);
   }
@@ -1140,14 +1254,18 @@ function startApp() {
     var checked = validateBooking(data, today(), LISTS);
     var errors = checked.errors.slice();
     if (!invite.pdf && !invite.pages.length) errors.push({ key: 'file', msg: 'أرفق ملف الدعوة: صوّرها أو اختر ملفاً' });
-    showErrors(errors);
-    if (errors.length) return;
+    if (errors.length) {                    // يُنقل الموظف إلى الخطوة التي فيها أول خطأ
+      var first = Math.min.apply(null, errors.map(function (e) { return stepOf(e.key); }));
+      goStep(first, true);
+      showErrors(errors.filter(function (e) { return stepOf(e.key) === first; }));
+      return;
+    }
+    showErrors([]);
     var btn = $('next');
     btn.disabled = true;
     btn.textContent = 'جارٍ تجهيز ملف الدعوة…';
     inviteBytes().then(function (inv) {
-      btn.disabled = false;
-      btn.textContent = 'إرسال الطلب';
+      labelNext();
       var bytes = inv.bytes;
       if (bytes.length > INVITE_LIMIT || !isPdf(bytes)) throw new Error('ملف الدعوة غير مناسب للموقع');
       var main = checked.booking.people[0];
@@ -1176,8 +1294,8 @@ function startApp() {
       ready = { data: data, b64: toBase64(bytes), noBackups: !checked.booking.backups.length };
       mode('review');
     }).catch(function (e) {
-      btn.disabled = false;
-      btn.textContent = 'إرسال الطلب';
+      labelNext();
+      goStep(3, true);
       showErrors([{ key: 'file', msg: e.message }]);
     });
   }
@@ -1201,7 +1319,13 @@ function startApp() {
   function sendFailed(msg, errors) {
     $('progress').hidden = true;
     sending = null;
-    if (errors && errors.length) { mode('form'); showErrors(errors); return; }
+    if (errors && errors.length) {
+      mode('form');
+      var first = Math.min.apply(null, errors.map(function (e) { return stepOf(e.key); }));
+      goStep(first, true);
+      showErrors(errors.filter(function (e) { return stepOf(e.key) === first; }));
+      return;
+    }
     var top = $('topErr');
     top.textContent = 'لم يُرسَل الطلب. ' + (msg || 'حاول من جديد.');
     top.hidden = false;
@@ -1248,8 +1372,10 @@ function startApp() {
           setTimeout(function () {
             $('progress').hidden = true;
             sending = null;
+            rememberLast(ready && ready.data);   // قبل مسح الطلب: المدينة ونوع الفيزا ومكان الإصدار
             ready = null;
             store.del(DRAFT_KEY);
+            step = 1;
             fill(null);
             showStats(res.stats);
             mode('form');
@@ -1300,8 +1426,8 @@ function startApp() {
     p.hidden = app.running;
     n.textContent = app.notice || '';
     n.hidden = !app.notice;
-    $('next').disabled = !app.running;
-    $('next').textContent = app.running ? 'إرسال الطلب' : 'الإرسال متوقف حالياً';
+    appRunning = app.running;
+    labelNext();
     if (app.maxPeople && app.maxPeople !== LISTS.maxPeople) {   // غيّرتَ عدد الأشخاص من الكمبيوتر: يُطبَّق فوراً
       LISTS.maxPeople = app.maxPeople;
       document.querySelectorAll('[data-max]').forEach(function (e) { e.textContent = LISTS.maxPeople; });
@@ -1422,7 +1548,12 @@ function startApp() {
   if (!LISTS.mrz) document.querySelectorAll('[data-mrz]').forEach(function (e) { e.hidden = true; });
   $('listBack').onclick = function () { mode('form'); };
   $('add').onclick = function () { addPerson({ marital: LISTS.marital[0] }); saveDraft(); };
-  $('next').onclick = openReview;
+  $('next').onclick = nextStep;
+  $('prevStep').onclick = function () { goStep(step - 1); };
+  document.querySelectorAll('#steps [data-go]').forEach(function (b) {
+    b.onclick = function () { var n = Number(b.dataset.go); if (n < step) goStep(n); else if (n > step) nextStep(); };
+  });
+  $('bigScan').onclick = function () { readPassport(0, 'mrzIn'); };
   $('back').onclick = function () { ready = null; mode('form'); };
   $('send').onclick = send;
   $('modalSend').onclick = doSend;
