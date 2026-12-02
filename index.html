@@ -776,7 +776,15 @@ function startApp() {
   }
 
   var FIELD_NAMES = { passport: 'رقم الجواز', first: 'الاسم', last: 'الكنية', gender: 'الجنس',
-    birth_date: 'تاريخ الميلاد', expiry_date: 'تاريخ الانتهاء' };
+    birth_date: 'تاريخ الميلاد', expiry_date: 'تاريخ الانتهاء', birth_place: 'مكان الميلاد', father: 'اسم الأب',
+    mother: 'اسم الأم', issue_place: 'مكان الإصدار', issue_date: 'تاريخ الإصدار' };
+  var MANUAL = { father: 'الأب', mother: 'الأم', birth_place: 'مكان الميلاد', issue_place: 'مكان الإصدار', issue_date: 'تاريخ الإصدار' };
+  /** ما بقي فارغاً بعد القراءة: «أكمل باليد: …» أو «✓ اكتملت البيانات». */
+  function leftToFill(i) {
+    var left = Object.keys(MANUAL).filter(function (k) { var el = $('p' + i + '_' + k); return el && !el.value.trim(); })
+      .map(function (k) { return MANUAL[k]; });
+    return left.length ? 'أكمل باليد: ' + left.join('، ') + '.' : '✓ لم يبقَ شيء لتكتبه: راجع البيانات واضغط «التالي».';
+  }
   /** كما يفعل البرنامج: الخانة الفارغة تُملأ، وما كتبته مخالفاً للجواز لا يُغيَّر بل يُذكر. ← {filled, different} */
   function fillFromPassport(i, fields) {
     var filled = [], different = [];
@@ -789,7 +797,7 @@ function startApp() {
       if (old && !same) { different.push(FIELD_NAMES[k] + ': كتبتَ «' + old + '» وفي الجواز «' + shown + '»'); return; }
       if (!old) { el.value = shown; el.classList.remove('bad'); }
       var abox = el.closest('[data-f]');
-      if (abox) abox.classList.add('auto');        // يُطوى بعد القراءة (يظهر بزر «تعديل»)
+      if (abox && !MANUAL[k]) abox.classList.add('auto');   // خانات سطري الجواز (مؤكدة بأرقام التحقق) تُطوى؛ المقروءة من الصورة تبقى ظاهرة للمراجعة
       filled.push(FIELD_NAMES[k]);
     });
     return { filled: filled, different: different };
@@ -814,7 +822,7 @@ function startApp() {
       var lines = ['✔ مُلئ: ' + (got.filled.join('، ') || 'لا شيء جديد')];
       if (got.different.length) lines.push('لم أغيّر ما كتبته لأنه يخالف الجواز:\n• ' + got.different.join('\n• '));
       if (res.warnings.length) lines.push('انتبه: ' + res.warnings.join('، ') + '.');
-      lines.push('أكمل باليد: الأب، الأم، مكان الميلاد، مكان وتاريخ الإصدار.');
+      lines.push(leftToFill(i));
       var rep = readReport(lines, got.different.length || res.warnings.length);
       note.className = rep.cls; note.textContent = rep.text;
       collapseRead(i);
@@ -866,7 +874,7 @@ function startApp() {
         parts.push('⚠ صور لم أقرأ منها جوازاً: ' + lost.map(function (r) { return r.file; }).join('، ') +
           '. صوّر صفحة الجواز كاملة وواضحة.');
       }
-      if (found.length) parts.push('أكمل باليد لكل شخص: الأب، الأم، مكان الميلاد، مكان وتاريخ الإصدار.');
+      if (found.length) parts.push('أكمل ما بقي فارغاً لكل شخص (الأب، الأم، مكان الميلاد، مكان وتاريخ الإصدار).');
       saveDraft();
       note.className = found.length ? (warn ? 'box warn' : 'box ok') : 'box bad';
       note.textContent = parts.join('\n');
