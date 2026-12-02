@@ -1725,6 +1725,19 @@ function startApp() {
   $('vidDone').onclick = closeVideo;
   $('vid').addEventListener('ended', function () { $('vidDone').textContent = 'ابدأ الآن'; });
   $('guideVideo').onclick = openVideo;
+
+  /** زر الرجوع في الهاتف (يستدعيه تطبيق Android): الخطوة السابقة، أو العودة إلى «طلب جديد».
+   *  يُرجع true إن عالج الرجوع؛ false في أول خطوة من الطلب، فيُصغَّر التطبيق ولا يضيع شيء. */
+  window.vfgBack = function () {
+    if (!$('vidModal').hidden) { closeVideo(); return true; }
+    if (!$('progress').hidden) return true;                 // أثناء الإرسال: لا شيء
+    if (!$('modal').hidden) { $('modal').hidden = true; return true; }
+    if ($('login').hidden === false) return false;
+    if (!$('review').hidden) { ready = null; mode('form'); return true; }
+    if (!$('list').hidden || !$('guide').hidden) { mode('form'); return true; }
+    if (!$('app').hidden && step > 1) { goStep(step - 1); return true; }
+    return false;
+  };
   function openGuide() { showSlide(0); mode('guide'); }
   $('gNext').onclick = function () { if (slide === slides.length - 1) closeGuide(); else showSlide(slide + 1); };
   $('gPrev').onclick = function () { showSlide(slide - 1); };
