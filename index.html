@@ -239,8 +239,37 @@
   .tabs { display:flex; gap:8px; margin:12px 0 4px; }
   .tabs button { flex:1; min-height:44px; border-radius:12px; background:transparent; border:1px solid var(--line); color:var(--soft); font-size:16px; }
   .tabs button.on { border-color:#00d5e0; color:var(--ink); font-weight:700; }
-  #numGo { margin-top:14px; width:100%; }
-  #numOut .n { flex-direction:column; gap:4px; }
+  /* جدول الأرقام: مضغوط ومرتب */
+  .nt { padding:12px; }
+  .nadd { display:flex; gap:8px; }
+  .nadd input { min-height:42px; padding:8px 12px; }
+  .nadd button { min-height:42px; flex:none; }
+  .nbar { display:flex; align-items:center; gap:6px; margin-top:10px; }
+  .nbar .sp { flex:1; }
+  .nbar button { min-height:34px; padding:2px 10px; font-size:13px; white-space:nowrap; flex:none; }
+  .nbar button.main { width:auto; }
+  .nall { display:flex; align-items:center; gap:6px; margin:0; font-size:13px; color:var(--soft); }
+  .nall input, .nr input { width:18px; height:18px; min-height:18px; margin:0; accent-color:var(--main); flex:none; }
+  .nf { display:flex; gap:6px; overflow-x:auto; margin:10px -12px 4px; padding:0 12px 2px; scrollbar-width:none; }
+  .nf::-webkit-scrollbar { display:none; }
+  .nf button { min-height:28px; padding:0 10px; font-size:12px; border-radius:99px; background:transparent; color:var(--soft); white-space:nowrap; flex:none; font-weight:600; }
+  .nf button.on { border-color:var(--main); color:var(--ink); background:rgba(45,212,191,.1); }
+  .nf button i { font-style:normal; color:var(--off); margin-inline-start:4px; }
+  .nf button.on i { color:var(--link); }
+  .nr { display:flex; align-items:center; gap:10px; padding:8px 2px; border-bottom:1px solid var(--line); }
+  .nr:last-child { border-bottom:0; }
+  .nr.last { background:rgba(45,212,191,.07); margin:0 -12px; padding-inline:14px; }
+  .nr .no_ em { display:block; font-style:normal; font-size:10.5px; font-weight:700; color:var(--link); line-height:1.2; text-align:left; }
+  .nr .no_ { direction:ltr; font-weight:600; font-size:15px; font-variant-numeric:tabular-nums; min-width:104px; text-align:left; }
+  .nr .st { cursor:pointer; flex:1; min-width:0; font-size:12.5px; color:var(--soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nr .st::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--off); margin-inline-end:6px; vertical-align:middle; }
+  .nr .st.g::before { background:var(--ok); } .nr .st.a::before { background:var(--warn); }
+  .nr .st.o::before { background:#f97316; } .nr .st.b { color:var(--bad); } .nr .st.b::before { background:var(--bad); }
+  .nr .x { min-height:30px; width:30px; padding:0; border:0; background:transparent; color:var(--off); font-size:18px; line-height:1; flex:none; }
+  .nr .x:active { color:var(--bad); }
+  .nempty { text-align:center; color:var(--off); font-size:13px; padding:18px 0 8px; }
+  .nfoot { font-size:11.5px; color:var(--off); text-align:center; margin-top:6px; }
+  .nfoot:empty { display:none; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -280,14 +309,23 @@
     <button id="tabNum">حالة الرقم</button>
   </div>
 
-  <!-- حالة اتصال الرقم -->
+  <!-- حالة اتصال الرقم: جدول محفوظ في الهاتف -->
   <section id="num" hidden>
-    <div class="card">
-      <h2>حالة اتصال الرقم</h2>
-      <label for="numIn">رقم الهاتف</label>
-      <input id="numIn" class="ltr" inputmode="tel" placeholder="0944123456">
-      <button class="main" id="numGo">تحقّق</button>
-      <div id="numOut"></div>
+    <div class="card nt">
+      <div class="nadd">
+        <input id="numIn" class="ltr" inputmode="tel" placeholder="0944123456" aria-label="رقم الهاتف">
+        <button class="small" id="numAdd">إضافة</button>
+      </div>
+      <div class="nbar">
+        <label class="nall"><input type="checkbox" id="numAll"> الكل</label>
+        <button class="small ghost del" id="numDel" disabled>حذف</button>
+        <span class="sp"></span>
+        <button class="small" id="numSort" title="ترتيب حسب آخر اتصال">الأحدث ↓</button>
+        <button class="small main" id="numGo">تحقّق من الكل</button>
+      </div>
+      <div class="nf" id="numFilters"></div>
+      <div id="numList"></div>
+      <div class="nfoot" id="numFoot"></div>
     </div>
   </section>
 
@@ -510,7 +548,7 @@
 <script>
 var API_URL = "https://visafg.visafg-req.workers.dev/";
 var LISTS = null, HEADERS = null;   // تأتي من الخادم عند الفتح (apiBoot)
-var APP_VERSION = '1.3.1';
+var APP_VERSION = '1.3.2';
 var APP_URL = '';
 </script>
 <script>
@@ -1771,13 +1809,174 @@ function startApp() {
   $('logout2').onclick = askLogout;
   $('mine').onclick = openList;
   $('tabForm').onclick = function () { if ($('app').hidden) mode('form'); };
-  $('tabNum').onclick = function () { mode('num'); };
-  $('numGo').onclick = function () {
-    var b = $('numGo'), v = $('numIn').value.trim();
+  $('tabNum').onclick = function () { mode('num'); numRender(); };
+  /* ---------- حالة الرقم: جدول محفوظ في الهاتف (لكل مكتب)، تحقق من الكل، حذف، فلترة وترتيب ---------- */
+  var NUM_MAX = 100, numSel = {}, numFilter = 'all', numNewest = true;
+  function numKey() { return 'vfg_nums_' + ($('hello').textContent || ''); }
+  function numLoad() { try { return JSON.parse(store.get(numKey()) || '[]'); } catch (e) { return []; } }
+  function numSave(l) { store.set(numKey(), JSON.stringify(l)); }
+  function numLast() { return store.get(numKey() + '_last') || ''; }
+  function numAge(it) {            // ثوانٍ منذ آخر اتصال الآن (null = لم يُفحص أو غير مثبَّت)
+    if (!it.c || !it.f) return null;
+    return (it.ago || 0) + Math.max(0, Math.round((Date.now() - it.c) / 1000));
+  }
+  function numGroup(it) {
+    if (!it.c) return 'new';
+    if (!it.f) return 'none';
+    var a = numAge(it);
+    return a < 86400 ? 'day' : a < 7 * 86400 ? 'week' : 'old';
+  }
+  var NUM_FILTERS = [['all', 'الكل'], ['day', 'آخر 24 ساعة'], ['week', '1–7 أيام'], ['old', 'أكثر من 7 أيام'], ['none', 'غير مثبَّت'], ['new', 'لم يُفحص']];
+  function numShown(l) { return l.filter(function (it) { return numFilter === 'all' || numGroup(it) === numFilter; }); }
+  function numRender() {
+    var l = numLoad(), counts = { all: l.length };
+    l.forEach(function (it) { var g = numGroup(it); counts[g] = (counts[g] || 0) + 1; });
+    var fb = $('numFilters');
+    fb.innerHTML = '';
+    NUM_FILTERS.forEach(function (f) {
+      if (f[0] !== 'all' && !counts[f[0]] && numFilter !== f[0]) return;
+      var b = document.createElement('button');
+      b.className = numFilter === f[0] ? 'on' : '';
+      b.innerHTML = f[1] + '<i>' + (counts[f[0]] || 0) + '</i>';
+      b.onclick = function () { numFilter = f[0]; numSel = {}; numRender(); };
+      fb.appendChild(b);
+    });
+    fb.hidden = !l.length;
+    var shown = numShown(l).sort(function (x, y) {
+      var a = numAge(x), b = numAge(y);
+      if (a === null && b === null) return 0;
+      if (a === null) return 1;
+      if (b === null) return -1;
+      return numNewest ? a - b : b - a;
+    });
+    var lastN = numLast();
+    shown.sort(function (x, y) { return (y.n === lastN) - (x.n === lastN); });   // آخر رقم أُضيف يبقى أولاً
+    var box = $('numList');
+    box.innerHTML = '';
+    if (!l.length) box.innerHTML = '<div class="nempty">لا توجد أرقام بعد</div>';
+    shown.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'nr' + (it.n === lastN ? ' last' : '');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!numSel[it.n];
+      cb.onchange = function () { if (cb.checked) numSel[it.n] = 1; else delete numSel[it.n]; numBar(shown); };
+      var no = document.createElement('span');
+      no.className = 'no_';
+      no.textContent = it.n;
+      if (it.n === lastN) { var tag = document.createElement('em'); tag.textContent = 'آخر إضافة'; no.appendChild(tag); }
+      var st = document.createElement('span'), g = numGroup(it);
+      st.className = 'st ' + ({ day: 'g', week: 'a', old: 'o', none: 'b' }[g] || '');
+      st.textContent = g === 'new' ? 'لم يُفحص' : g === 'none' ? 'غير مثبَّت' : 'آخر اتصال ' + ago(numAge(it));
+      if (it.at) st.title = it.at;
+      st.onclick = function () { st.textContent = 'جارٍ التحقق…'; numCheck([it.n]); };
+      var x = document.createElement('button');
+      x.className = 'x';
+      x.textContent = '✕';
+      x.setAttribute('aria-label', 'حذف ' + it.n);
+      x.onclick = function () { numRemove([it.n]); };
+      row.appendChild(cb); row.appendChild(no); row.appendChild(st); row.appendChild(x);
+      box.appendChild(row);
+    });
+    if (l.length && !shown.length) box.innerHTML = '<div class="nempty">لا أرقام في هذا الفلتر</div>';
+    $('numSort').textContent = numNewest ? 'الأحدث ↓' : 'الأقدم ↓';
+    var last = l.reduce(function (m, it) { return Math.max(m, it.c || 0); }, 0);
+    $('numFoot').textContent = l.length ? l.length + ' / ' + NUM_MAX + (last ? ' · آخر فحص ' + new Date(last).toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', hour12: false }).replace(',', '') : '') : '';
+    numBar(shown);
+  }
+  function numBar(shown) {
+    var n = shown.filter(function (it) { return numSel[it.n]; }).length;
+    $('numDel').disabled = !n;
+    $('numDel').textContent = n ? 'حذف (' + n + ')' : 'حذف';
+    $('numAll').checked = !!shown.length && n === shown.length;
+    $('numAll').indeterminate = n > 0 && n < shown.length;
+    $('numAll').disabled = !shown.length;
+    $('numGo').disabled = !numLoad().length;
+    if ($('numGo').textContent !== 'جارٍ التحقق…') $('numGo').textContent = n ? 'تحقّق (' + n + ')' : 'تحقّق من الكل';
+  }
+  function numRemove(list) {
+    if (list.length > 1 && !window.confirm('حذف ' + list.length + ' أرقام من الجدول؟')) return;
+    numSave(numLoad().filter(function (it) { return list.indexOf(it.n) < 0; }));
+    list.forEach(function (n) { delete numSel[n]; });
+    numRender();
+  }
+  function numAdd() {
+    var raw = $('numIn').value.trim();
+    if (!raw) return;
+    var l = numLoad(), have = {}, added = 0, bad = [];
+    l.forEach(function (it) { have[it.n] = 1; });
+    raw.split(/[\s,،;]+/).filter(Boolean).forEach(function (t) {
+      var p = normalizePhone(t);
+      if (!p.ok) { bad.push(t); return; }
+      if (have[p.norm] || l.length >= NUM_MAX) return;
+      have[p.norm] = 1;
+      l.unshift({ n: p.norm });
+      store.set(numKey() + '_last', p.norm);
+      added++;
+    });
+    numSave(l);
+    $('numIn').value = bad.join(' ');
+    if (bad.length) toast(bad.length === 1 ? 'رقم غير صحيح: ' + bad[0] : bad.length + ' أرقام غير صحيحة');
+    else if (l.length >= NUM_MAX && !added) toast('الجدول ممتلئ (' + NUM_MAX + ' رقماً)');
+    numRender();
+    return !bad.length;
+  }
+  function numCheck(only) {         // only = أرقام بعينها (رقم واحد أو المحدد)، وإلا كل الجدول
+    var l = numLoad();
+    if (only && only.length) l = l.filter(function (it) { return only.indexOf(it.n) >= 0; });
+    if (!l.length) return;
+    var b = $('numGo');
     b.disabled = true;
-    showNumbers($('numOut'), v ? [v] : []).then(function () { b.disabled = false; }, function () { b.disabled = false; });
+    b.textContent = 'جارٍ التحقق…';
+    var parts = [];
+    for (var i = 0; i < l.length; i += 25) parts.push(l.slice(i, i + 25).map(function (it) { return it.n; }));
+    var res = {}, at = '', fail = '';
+    var next = function (k) {
+      if (k >= parts.length) return Promise.resolve();
+      return call('apiCheckNumbers', token, parts[k]).then(function (r) {
+        if (r && r.login) { fail = 'login'; return; }
+        if (!r || !r.ok) { fail = (r && r.error) || 'تعذّر التحقق'; return; }
+        if (!r.ready) { fail = 'لم ترفع الإدارة بيانات الأرقام بعد'; return; }
+        at = r.at || at;
+        r.items.forEach(function (it) { res[it.number] = it; });
+        return next(k + 1);
+      });
+    };
+    next(0).then(function () {
+      b.textContent = '';
+      numBar(numShown(numLoad()));
+      if (fail === 'login') return logout();
+      var now = Date.now(), cur = numLoad();
+      cur.forEach(function (it) {
+        var r = res[it.n];
+        if (!r) return;
+        it.c = now; it.f = !!r.lastSeen; it.at = r.lastSeen || ''; it.ago = r.ago || 0;
+      });
+      numSave(cur);
+      numRender();
+      if (fail) toast(fail);
+    });
+  }
+  function toast(msg) {
+    var t = $('numToast');
+    if (!t) { t = document.createElement('div'); t.id = 'numToast'; t.className = 'box bad'; $('numList').parentNode.insertBefore(t, $('numFilters')); }
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+  $('numAdd').onclick = numAdd;
+  $('numIn').onkeydown = function (e) { if (e.key === 'Enter') numAdd(); };
+  $('numGo').onclick = function () {
+    if ($('numIn').value.trim() && !numAdd()) return;      // رقم مكتوب في الخانة: يُضاف أولاً ثم يُفحص الكل
+    var sel = numShown(numLoad()).filter(function (it) { return numSel[it.n]; }).map(function (it) { return it.n; });
+    numCheck(sel);
   };
-  $('numIn').onkeydown = function (e) { if (e.key === 'Enter') $('numGo').click(); };
+  $('numSort').onclick = function () { numNewest = !numNewest; numRender(); };
+  $('numAll').onchange = function () {
+    var on = $('numAll').checked;
+    numShown(numLoad()).forEach(function (it) { if (on) numSel[it.n] = 1; else delete numSel[it.n]; });
+    numRender();
+  };
+  $('numDel').onclick = function () { numRemove(Object.keys(numSel).filter(function (n) { return numShown(numLoad()).some(function (it) { return it.n === n; }); })); };
   $('help').onclick = function () { openGuide(); };
   /* ---------- الشرح: خطوات ---------- */
   var slide = 0, slides = Array.prototype.slice.call(document.querySelectorAll('#slides .slide'));
